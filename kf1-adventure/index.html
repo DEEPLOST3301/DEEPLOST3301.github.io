@@ -154,8 +154,43 @@ footer strong{color:var(--ink)}
   window.addEventListener('orientationchange',function(){setTimeout(detect,120)},{passive:true});
 })();
 </script>
+
+<style>
+.kr-progress{position:fixed;top:0;left:0;height:4px;width:0%;z-index:9998;background:linear-gradient(90deg,#f5c542,#e8590c);transition:width .15s linear}
+.kr-pill{position:fixed;right:16px;bottom:16px;z-index:9997;background:#111;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 16px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}
+.kr-pill .kr-dot{width:9px;height:9px;border-radius:50%;background:#f5c542;display:inline-block}
+.kr-pill.kr-done .kr-dot{background:#2fbf71}
+.kr-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.kr-modal{max-width:420px;width:100%;text-align:center;color:#fff}
+.kr-modal h2{font:800 22px/1.25 system-ui,sans-serif;margin:0 0 6px}
+.kr-modal p{font:400 14px/1.5 system-ui,sans-serif;opacity:.85;margin:0 0 18px}
+.kr-card{border-radius:20px;padding:26px 22px;text-align:left;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.kr-card:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.kr-card .kr-kicker{font:700 11px/1 system-ui,sans-serif;letter-spacing:.18em;opacity:.85}
+.kr-card h3{font:800 26px/1.15 system-ui,sans-serif;margin:10px 0 6px}
+.kr-card .kr-tag{font:400 14px/1.4 system-ui,sans-serif;opacity:.9;margin:0 0 18px}
+.kr-card .kr-code{font:700 15px/1.4 ui-monospace,monospace;background:rgba(0,0,0,.28);border:1px dashed rgba(255,255,255,.55);border-radius:10px;padding:10px 12px;letter-spacing:.06em}
+.kr-card .kr-date{font:400 12px/1.4 system-ui,sans-serif;opacity:.8;margin:12px 0 0}
+.kr-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.kr-btn{font:700 14px/1 system-ui,sans-serif;border-radius:999px;padding:12px 20px;border:0;cursor:pointer;text-decoration:none;display:inline-block}
+.kr-btn-gold{background:#f5c542;color:#111}
+.kr-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.kr-confetti{position:fixed;top:-12px;width:9px;height:16px;z-index:10000;pointer-events:none;animation:kr-fall linear forwards}
+@keyframes kr-fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.kr-gallery-section{padding:64px 20px;max-width:1080px;margin:0 auto;color:#fff}
+.kr-gallery-section h2{font:800 28px/1.2 system-ui,sans-serif;margin:0 0 8px;color:#111}
+.kr-gallery-section .kr-sub{font:400 15px/1.5 system-ui,sans-serif;color:#444;margin:0 0 8px}
+.kr-gallery-section .kr-count{font:700 14px/1.4 system-ui,sans-serif;color:#8a6d00;margin:0 0 24px}
+.kr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.kr-mini{border-radius:18px;padding:20px;min-height:170px;box-sizing:border-box;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.kr-mini.kr-locked{background:#e9e9e9;color:#666;border:2px dashed #bbb}
+.kr-mini h3{font:800 19px/1.2 system-ui,sans-serif;margin:0 0 6px}
+.kr-mini p{font:400 13px/1.45 system-ui,sans-serif;margin:0;opacity:.9}
+.kr-mini .kr-code{font:700 13px/1.4 ui-monospace,monospace;background:rgba(0,0,0,.25);border-radius:8px;padding:8px 10px;margin-top:12px}
+.kr-mini a{color:inherit;font-weight:700}
+</style>
 </head>
-<body>
+<body data-kr-site="kf1-adventure">
 
 <header>
   <div class="wrap header-in">
@@ -350,6 +385,103 @@ document.querySelectorAll('.coin-tab').forEach(function(btn){
 document.getElementById('walletBtn').addEventListener('click',function(){
   document.getElementById('walletStatus').textContent='Em desenvolvimento — a conexão de carteira chega com o lançamento do jogo.';
 });
+</script>
+
+<script>
+(function(){
+var SITES = {"olhos-de-anjo": ["Olhos de Anjo", "Observatório territorial global", "#0b3d2e", "#1fa37c"], "cad-viwer": ["CAD-Viwer", "Visualizador CAD industrial", "#12233d", "#2f7bff"], "o-monte-negro": ["O Monte Negro", "Arquivo estratégico de guerra", "#1a1a1a", "#8a1f1f"], "black-angel": ["Black Angel", "Inteligência autônoma", "#000000", "#c8102e"], "nori-learning-app": ["Nori", "Aprenda teoria da informação", "#3d2b12", "#e8a020"], "hermesx": ["HERMESX", "Assistente estilo Jarvis", "#0b1e33", "#00b3c8"], "kf1-adventure": ["KF1 Adventure", "O reino de Macoinlandia", "#2b1055", "#c93a8e"], "base-segura-pay": ["Base Segura Pay", "Gateway de pagamentos", "#0d2b16", "#1faa53"], "capchas": ["Capchas", "Captchas de acesso autorizado", "#221133", "#7b2ff7"], "dr-skills": ["Dr Skills", "Gerador automático de skills", "#12303a", "#2fd4c4"], "comprar-macoin-e-drycoin": ["Macoin & Drycoin", "Compre na Pump.fun", "#3a0d2e", "#ff5c8a"]};
+var KEY = 'kayke-recompensas-v1';
+var slug = document.body.getAttribute('data-kr-site') || '';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function save(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+function codeFor(s){ var r = Math.random().toString(36).slice(2,6).toUpperCase(); return 'KAYKE-' + s.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6) + '-' + r; }
+function fmtDate(iso){ try { return new Date(iso).toLocaleDateString('pt-BR'); } catch(e){ return ''; } }
+function confetti(){
+  var colors = ['#f5c542','#e8590c','#2fbf71','#2f7bff','#c93a8e'];
+  for (var i=0;i<70;i++){
+    var c = document.createElement('div');
+    c.className = 'kr-confetti';
+    c.style.left = (Math.random()*100) + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2 + Math.random()*2) + 's';
+    c.style.animationDelay = (Math.random()*0.6) + 's';
+    document.body.appendChild(c);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(c), 5000);
+  }
+}
+function cardHTML(s, data){
+  var g = 'linear-gradient(135deg,' + s[2] + ',' + s[3] + ')';
+  var code = data ? data.code : '';
+  var date = data ? fmtDate(data.date) : '';
+  return '<div class="kr-card" style="background:' + g + '">' +
+    '<div class="kr-kicker">KAYKE O ANJO &bull; RECOMPENSA EXCLUSIVA</div>' +
+    '<h3>' + s[0] + '</h3><p class="kr-tag">' + s[1] + '</p>' +
+    (code ? '<div class="kr-code">' + code + '</div><p class="kr-date">Conquistado em ' + date + '</p>' : '') +
+    '</div>';
+}
+function showCard(s, data, first){
+  var ov = document.createElement('div');
+  ov.className = 'kr-overlay';
+  ov.innerHTML = '<div class="kr-modal">' +
+    '<h2>' + (first ? 'Você leu tudo. Recompensa desbloqueada!' : 'Sua recompensa') + '</h2>' +
+    '<p>' + (first ? 'Você chegou ao final do site e ganhou o gift card exclusivo de ' + s[0] + '.' : 'Este é o gift card que você conquistou em ' + s[0] + '.') + '</p>' +
+    cardHTML(s, data) +
+    '<div class="kr-actions"><a class="kr-btn kr-btn-gold" href="/#recompensas">Ver minhas recompensas</a>' +
+    '<button class="kr-btn kr-btn-ghost" type="button">Continuar explorando</button></div></div>';
+  ov.querySelector('.kr-btn-ghost').addEventListener('click', function(){ ov.remove(); });
+  ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  if (first) confetti();
+}
+if (slug && SITES[slug]) {
+  var s = SITES[slug];
+  var bar = document.createElement('div'); bar.className = 'kr-progress'; document.body.appendChild(bar);
+  var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'kr-pill';
+  document.body.appendChild(pill);
+  function renderPill(pct){
+    var d = load();
+    if (d[slug]) { pill.classList.add('kr-done'); pill.innerHTML = '<span class="kr-dot"></span>Recompensa conquistada'; }
+    else { pill.innerHTML = '<span class="kr-dot"></span>Gift card: ' + pct + '% lido'; }
+  }
+  pill.addEventListener('click', function(){
+    var d = load();
+    if (d[slug]) showCard(s, d[slug], false);
+    else window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  });
+  var earned = false;
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
+    bar.style.width = pct + '%';
+    renderPill(pct);
+    if (!earned && window.scrollY + window.innerHeight >= h.scrollHeight - 80) {
+      earned = true;
+      var d = load();
+      if (!d[slug]) { d[slug] = { code: codeFor(slug), date: new Date().toISOString() }; save(d); showCard(s, d[slug], true); renderPill(100); }
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+var gal = document.getElementById('kr-gallery');
+if (gal) {
+  var d = load();
+  var got = Object.keys(d).length;
+  var count = document.getElementById('kr-count');
+  if (count) count.textContent = got + ' de ' + Object.keys(SITES).length + ' recompensas conquistadas';
+  gal.innerHTML = Object.keys(SITES).map(function(k){
+    var s = SITES[k];
+    if (d[k]) {
+      return '<div class="kr-mini" style="background:linear-gradient(135deg,' + s[2] + ',' + s[3] + ')">' +
+        '<div><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>' +
+        '<div><div class="kr-code">' + d[k].code + '</div><p style="margin-top:8px">Conquistado em ' + fmtDate(d[k].date) + '</p></div></div>';
+    }
+    return '<div class="kr-mini kr-locked"><div><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>' +
+      '<p>Bloqueado. <a href="/' + k + '/">Leia o site até o final</a> para desbloquear este gift card.</p></div>';
+  }).join('');
+}
+})();
 </script>
 </body>
 </html>
