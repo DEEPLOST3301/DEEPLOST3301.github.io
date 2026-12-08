@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
 <style>
 :root{
   --bg:#eef2f7; --bg2:#e3eaf2; --panel:#ffffff; --panel2:#f6f9fc;
@@ -135,6 +136,56 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44p
   .cta-row .btn{flex:1 1 100%}
   .canvas{min-height:0}
 }
+/* ===== MAPA DE SOLDA 3D ===== */
+.weld-wrap{border:1px solid var(--line);background:var(--panel)}
+.weld-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.weld-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.weld-group span.lbl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-right:2px}
+.wbtn{min-height:38px;padding:8px 12px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink);letter-spacing:.03em}
+.wbtn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wbtn.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.weld-main{display:grid;grid-template-columns:1fr 340px;min-height:520px}
+.weld-stage{position:relative;background:#0a1424;overflow:hidden;min-height:440px}
+.weld-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.weld-stage canvas:active{cursor:grabbing}
+.weld-hint{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(7,13,24,.82);color:#dbeafe;font-family:"JetBrains Mono",monospace;font-size:11px;padding:8px 10px;line-height:1.5;pointer-events:none}
+.weld-live{position:absolute;right:12px;top:12px;z-index:5;background:rgba(7,13,24,.82);color:#2ed3a0;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:7px 10px;letter-spacing:.08em}
+.weld-label{position:absolute;z-index:4;transform:translate(-50%,-130%);background:#ff8a1e;color:#111;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:800;padding:3px 6px;pointer-events:none;white-space:nowrap;border:1px solid rgba(255,255,255,.7)}
+.weld-label.sel{background:#fff;color:#0b1526;outline:2px solid var(--accent)}
+.weld-side{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel)}
+.weld-stats{padding:16px;border-bottom:1px solid var(--line)}
+.weld-stats h3{margin:0 0 4px;font-size:18px}
+.weld-stats p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat-mini{border:1px solid var(--line);padding:10px 6px;text-align:center;background:var(--panel2)}
+.stat-mini b{display:block;font-size:20px}
+.stat-mini span{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.progress{height:10px;background:var(--chip);border:1px solid var(--line);margin-top:12px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fbtn{min-height:34px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.fbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.joint-list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.jchip{min-height:38px;border:1px solid var(--line);background:var(--panel2);font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.jchip i{width:9px;height:9px;border-radius:50%;display:block;flex:none}
+.jchip.sel{outline:2px solid var(--accent);background:var(--panel)}
+.ficha{padding:16px;flex:1}
+.ficha h3{margin:0 0 2px;font-size:20px}
+.ficha .sub{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);margin-bottom:12px}
+.ficha dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0 0 14px}
+.ficha dt{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.ficha dd{margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.4}
+.status-set{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.status-set button{min-height:38px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink);padding:8px}
+.status-set button.cur{background:var(--ink);color:var(--bg)}
+.weld-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+.weld-foot p{margin:0;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted)}
+.report-modal{position:fixed;inset:0;z-index:60;background:rgba(3,8,18,.72);display:none;align-items:center;justify-content:center;padding:18px}
+.report-modal.open{display:flex}
+.report-box{background:var(--panel);color:var(--ink);max-width:680px;width:100%;max-height:86vh;overflow:auto;border:1px solid var(--line);padding:22px}
+.report-box pre{white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6;background:var(--panel2);border:1px solid var(--line);padding:14px;overflow:auto}
+@media (max-width:860px){.weld-main{grid-template-columns:1fr}.weld-side{border-left:0;border-top:1px solid var(--line)}.weld-stage{min-height:380px;height:380px}.joint-list{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:480px){.joint-list{grid-template-columns:repeat(4,1fr)}.stat-grid{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 </style>
 
@@ -178,7 +229,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44p
   <div class="wrap hbar">
     <a class="brand" href="#top"><span class="brand-mark">CAD</span> CAD-Viwer</a>
     <nav aria-label="Seções">
-      <a href="#viewer">Viewer</a><a href="#recursos">Recursos</a><a href="#fluxo">Fluxo</a><a href="#stack">Stack</a><a href="#ecossistema">Ecossistema</a>
+      <a href="#viewer">Viewer</a><a href="#mapa-solda">Mapa de Solda 3D</a><a href="#recursos">Recursos</a><a href="#fluxo">Fluxo</a><a href="#stack">Stack</a><a href="#ecossistema">Ecossistema</a>
     </nav>
     <span class="badge">FASE 1 · CONCLUÍDA</span>
   </div>
@@ -193,6 +244,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44p
       <p class="hero-sub">O desenho técnico da planta, aberto em segundos. <strong>DWG e DXF em 3D real</strong> — tubulação, isométricos, juntas de solda e topografia em um visualizador desktop leve, feito para quem trabalha em obra.</p>
       <div class="cta-row">
         <a class="btn primary" href="#viewer">Ver a demonstração</a>
+        <a class="btn ghost" href="#mapa-solda" style="border-color:var(--accent2);color:var(--accent2)">Mapa de Solda 3D ↓</a>
         <a class="btn ghost" href="#recursos">Conhecer os recursos</a>
       </div>
       <div class="stats" role="list">
@@ -270,6 +322,116 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44p
         <span class="mono" id="viewLabel" style="align-self:center;font-size:12px;color:var(--muted)">Vista atual: Isométrica · 4 juntas mapeadas · 3 cotas</span>
       </div>
       <p class="viewer-note">Demonstração ilustrativa do spool 042. No aplicativo, o mesmo desenho abre do arquivo DWG/DXF original, com zoom, órbita 3D e seleção por junta.</p>
+    </div>
+  </div>
+
+  <!-- MAPA DE SOLDA 3D -->
+  <section class="block" id="mapa-solda" style="padding-bottom:8px">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">02</span><h2>Mapa de Solda 3D — demo interativa</h2></div>
+      <p class="lead">Gire, dê zoom e clique em cada junta do spool para abrir a ficha completa. Troque de spool, filtre por status, ligue raio-X, cotas e rótulos, altere o status e gere o laudo. <strong style="color:var(--ink)">Demonstração com dados fictícios</strong>, para visualizar o fluxo real de inspeção do Viewer Tube dentro do CAD-Viwer.</p>
+
+      <div class="weld-wrap">
+        <div class="weld-toolbar">
+          <div class="weld-group" role="group" aria-label="Selecionar spool">
+            <span class="lbl">Spool</span>
+            <button class="wbtn spool-btn active" data-spool="SP-001">SP-001</button>
+            <button class="wbtn spool-btn" data-spool="SP-002">SP-002</button>
+            <button class="wbtn spool-btn" data-spool="SP-003">SP-003</button>
+          </div>
+          <div class="weld-group" role="group" aria-label="Vistas">
+            <span class="lbl">Vista</span>
+            <button class="wbtn wview active" data-wview="iso">Isométrica</button>
+            <button class="wbtn wview" data-wview="planta">Planta</button>
+            <button class="wbtn wview" data-wview="elev">Elevação</button>
+            <button class="wbtn wview" data-wview="lat">Lateral</button>
+          </div>
+          <div class="weld-group" role="group" aria-label="Camadas 3D">
+            <button class="wbtn toggle" id="tgXray" aria-pressed="false">Raio-X</button>
+            <button class="wbtn toggle" id="tgDims" aria-pressed="true">Cotas</button>
+            <button class="wbtn toggle" id="tgLabels" aria-pressed="true">Rótulos</button>
+            <button class="wbtn" id="btnResetView">Resetar vista</button>
+          </div>
+        </div>
+
+        <div class="weld-main">
+          <div class="weld-stage" id="weldStage">
+            <div class="weld-live">● 3D AO VIVO · ARRASTE PARA GIRAR</div>
+            <div id="weldLabels" aria-hidden="true"></div>
+            <div class="weld-hint">Arraste: girar · Scroll / pinça: zoom<br>Toque numa junta laranja / colorida: abrir ficha</div>
+            <div id="weldFallback" style="display:none;position:absolute;inset:0;place-items:center;color:#fff;text-align:center;padding:24px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6">O motor 3D não carregou neste navegador.<br>Use a lista de juntas ao lado para abrir cada ficha.</div>
+          </div>
+
+          <aside class="weld-side" aria-label="Painel da obra">
+            <div class="weld-stats">
+              <h3 id="spoolTitle">SP-001 · Linha 6&quot;-P-1042</h3>
+              <p id="spoolMeta">Ø 6&quot; Sch 40 · ASTM A106 Gr. B · Vapor / Condensado · 12 juntas mapeadas</p>
+              <div class="stat-grid">
+                <div class="stat-mini"><b id="stTotal">12</b><span>Juntas</span></div>
+                <div class="stat-mini"><b id="stOk" style="color:var(--teal)">0</b><span>Aprovadas</span></div>
+                <div class="stat-mini"><b id="stPend" style="color:var(--accent2)">0</b><span>Pendentes</span></div>
+                <div class="stat-mini"><b id="stRej" style="color:#e5484d">0</b><span>Reprovadas</span></div>
+              </div>
+              <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+              <p class="mono" id="progText" style="margin-top:8px;font-size:11px">0% aprovadas</p>
+            </div>
+
+            <div class="filters" role="group" aria-label="Filtrar por status">
+              <button class="fbtn active" data-filter="Todos">Todos</button>
+              <button class="fbtn" data-filter="Aprovada">Aprovadas</button>
+              <button class="fbtn" data-filter="Pendente">Pendentes</button>
+              <button class="fbtn" data-filter="Inspeção">Em inspeção</button>
+              <button class="fbtn" data-filter="Reprovada">Reprovadas</button>
+            </div>
+
+            <div class="joint-list" id="jointList" aria-label="Lista de juntas"></div>
+
+            <div class="ficha" id="ficha">
+              <h3 id="fId">J-03 — Junta selecionada</h3>
+              <p class="sub" id="fSub">Clique numa junta no 3D ou na lista</p>
+              <dl>
+                <div><dt>Tipo</dt><dd id="fTipo">—</dd></div>
+                <div><dt>Status</dt><dd id="fStatus">—</dd></div>
+                <div><dt>Soldador</dt><dd id="fSoldador">—</dd></div>
+                <div><dt>Procedimento</dt><dd id="fWps">—</dd></div>
+                <div><dt>Inspetor</dt><dd id="fInspetor">—</dd></div>
+                <div><dt>Data</dt><dd id="fData">—</dd></div>
+                <div><dt>END / Ensaio</dt><dd id="fNdt">—</dd></div>
+                <div><dt>Posição</dt><dd id="fPos">—</dd></div>
+              </dl>
+              <p class="mono" style="font-size:11px;color:var(--muted);margin:0 0 8px">ALTERAR STATUS DA JUNTA</p>
+              <div class="status-set" id="statusSet">
+                <button data-status="Aprovada">✓ Aprovada</button>
+                <button data-status="Pendente">Pendente</button>
+                <button data-status="Inspeção">Em inspeção</button>
+                <button data-status="Reprovada">Reprovada</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="weld-foot">
+          <p>EXEMPLO FICTÍCIO · SPOOLS, SOLDADORES E RESULTADOS ILUSTRATIVOS</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="wbtn" id="btnReport" style="background:var(--accent);border-color:var(--accent);color:#fff">Gerar laudo do spool</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="report-modal" id="reportModal" role="dialog" aria-modal="true" aria-label="Laudo do spool">
+    <div class="report-box">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div><h3 style="margin:0;font-size:22px">Laudo — Mapa de Solda</h3><p class="mono" style="font-size:11px;color:var(--muted);margin:6px 0 0">GERADO A PARTIR DA DEMO · DADOS FICTÍCIOS</p></div>
+        <button class="wbtn" id="btnCloseReport">Fechar ✕</button>
+      </div>
+      <pre id="reportText"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="wbtn" id="btnDownloadReport" style="background:var(--ink);color:var(--bg)">Baixar .txt</button>
+        <button class="wbtn" id="btnCopyReport">Copiar laudo</button>
+        <span class="mono" id="copyMsg" style="font-size:11px;color:var(--teal);align-self:center"></span>
+      </div>
     </div>
   </div>
 
@@ -400,6 +562,158 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44p
   });
 })();
 </script>
+<script>
+(function(){
+  var COLORS={'Aprovada':0x0aa67a,'Pendente':0xff8a1e,'Reprovada':0xe5484d,'Inspeção':0x0e7cff};
+  var COLORS_CSS={'Aprovada':'#0aa67a','Pendente':'#ff8a1e','Reprovada':'#e5484d','Inspeção':'#0e7cff'};
+  var PATH=[[-3.2,-0.6,0],[-1.2,-0.6,0],[-1.2,1.3,0],[1.5,1.3,0],[2.7,0.4,0.9],[2.7,-1.1,0.9]];
+  var JOINT_POS=[[-3.2,-0.6,0],[-2.2,-0.6,0],[-1.2,-0.6,0],[-1.2,0.35,0],[-1.2,1.3,0],[0.15,1.3,0],[1.5,1.3,0],[2.1,0.85,0.45],[2.7,0.4,0.9],[2.7,-0.35,0.9],[2.7,-1.1,0.9],[-1.2,-0.6,-0.85]];
+  var TYPES=['Flange BW','BW · Bisel V','BW · Cotovelo 90°','BW · Tubo reto','BW · Cotovelo 90°','BW · Tubo reto','BW · Redução','BW · Curva 45°','BW · Cotovelo','BW · Tubo reto','Flange BW','BW · Ramal / Tee'];
+  function mkJoints(statuses,welders,baseDate){
+    return JOINT_POS.map(function(p,i){
+      return {id:'J-'+String(i+1).padStart(2,'0'),pos:p,type:TYPES[i],status:statuses[i],welder:welders[i%welders.length],wps:'WPS-'+(101+i%4),inspector:i%2?'M. Duarte':'R. Almeida',date:baseDate,ndt:statuses[i]==='Aprovada'?'RX 100% · Aprovado':(statuses[i]==='Reprovada'?'RX · Porosidade detectada':(statuses[i]==='Inspeção'?'RX agendado':'Visual · Aguardando RX'))};
+    });
+  }
+  var SPOOLS={
+    'SP-001':{line:'6"-P-1042',meta:'Ø 6" Sch 40 · ASTM A106 Gr. B · Vapor / Condensado · 12 juntas mapeadas',joints:mkJoints(['Aprovada','Aprovada','Aprovada','Inspeção','Aprovada','Pendente','Aprovada','Pendente','Inspeção','Aprovada','Pendente','Reprovada'],['S-014 · Carlos M.','S-022 · J. Pereira','S-014 · Carlos M.'],'12/11/2026')},
+    'SP-002':{line:'4"-P-2077',meta:'Ø 4" Sch 80 · ASTM A106 Gr. B · Água de resfriamento · 12 juntas mapeadas',joints:mkJoints(['Pendente','Inspeção','Aprovada','Aprovada','Pendente','Aprovada','Reprovada','Aprovada','Pendente','Inspeção','Aprovada','Aprovada'],['S-031 · A. Souza','S-018 · F. Lima'],'18/11/2026')},
+    'SP-003':{line:'8"-P-3015',meta:'Ø 8" Sch 40 · ASTM A312 TP304 · Linha de processo · 12 juntas mapeadas',joints:mkJoints(['Aprovada','Aprovada','Aprovada','Aprovada','Inspeção','Aprovada','Aprovada','Pendente','Aprovada','Aprovada','Inspeção','Pendente'],['S-007 · R. Costa','S-014 · Carlos M.'],'25/11/2026')}
+  };
+  var curSpool='SP-001', curJoint=2, filter='Todos';
+  var stage=document.getElementById('weldStage'), labelsEl=document.getElementById('weldLabels');
+  var renderer,scene,camera,group,pipeMat,jointMeshes=[],dimsGroup,raycaster,pointer;
+  var az=0.7, pol=1.05, dist=8.2, dragging=false,lastX=0,lastY=0,moved=0, pinchD=0;
+  function spool(){return SPOOLS[curSpool];}
+  function updateStats(){
+    var j=spool().joints, ok=j.filter(function(x){return x.status==='Aprovada'}).length, pe=j.filter(function(x){return x.status==='Pendente'}).length, rj=j.filter(function(x){return x.status==='Reprovada'}).length;
+    document.getElementById('stTotal').textContent=j.length;
+    document.getElementById('stOk').textContent=ok; document.getElementById('stPend').textContent=pe+j.filter(function(x){return x.status==='Inspeção'}).length; document.getElementById('stRej').textContent=rj;
+    var pct=Math.round(ok/j.length*100); document.getElementById('progBar').style.width=pct+'%'; document.getElementById('progText').textContent=pct+'% aprovadas · '+ok+' de '+j.length+' juntas · '+rj+' reprovada(s)';
+    document.getElementById('spoolTitle').textContent=curSpool+' · Linha '+spool().line; document.getElementById('spoolMeta').textContent=spool().meta;
+  }
+  function renderList(){
+    var list=document.getElementById('jointList'); list.innerHTML='';
+    spool().joints.forEach(function(j,i){
+      if(filter!=='Todos'&&j.status!==filter){} // keep all in list, but dim? show all for access
+      var b=document.createElement('button'); b.className='jchip'+(i===curJoint?' sel':''); b.innerHTML='<i style="background:'+COLORS_CSS[j.status]+'"></i>'+j.id;
+      b.style.opacity=(filter==='Todos'||j.status===filter)?'1':'.38';
+      b.addEventListener('click',function(){selectJoint(i,true)}); list.appendChild(b);
+    });
+  }
+  function selectJoint(i,focus){
+    curJoint=i; var j=spool().joints[i];
+    document.getElementById('fId').textContent=j.id+' — Ficha da junta';
+    document.getElementById('fSub').textContent=curSpool+' · Linha '+spool().line+' · Exemplo fictício';
+    document.getElementById('fTipo').textContent=j.type; document.getElementById('fStatus').textContent=j.status; document.getElementById('fStatus').style.color=COLORS_CSS[j.status];
+    document.getElementById('fSoldador').textContent=j.welder; document.getElementById('fWps').textContent=j.wps+' · GTAW/SMAW'; document.getElementById('fInspetor').textContent=j.inspector; document.getElementById('fData').textContent=j.date; document.getElementById('fNdt').textContent=j.ndt; document.getElementById('fPos').textContent='X '+j.pos[0].toFixed(1)+' · Y '+j.pos[1].toFixed(1)+' · Z '+j.pos[2].toFixed(1);
+    document.querySelectorAll('#statusSet button').forEach(function(b){b.classList.toggle('cur',b.getAttribute('data-status')===j.status)});
+    jointMeshes.forEach(function(m,mi){var s=(mi===i)?1.55:1; m.scale.setScalar(s);});
+    document.querySelectorAll('.weld-label').forEach(function(el,ei){el.classList.toggle('sel',ei===i)});
+    renderList();
+  }
+  function refreshJointColors(){
+    jointMeshes.forEach(function(m,i){var j=spool().joints[i]; m.material.color.setHex(COLORS[j.status]); var on=(filter==='Todos'||j.status===filter); m.material.opacity=on?1:0.25; m.material.transparent=!on; var sc=(i===curJoint)?1.55:(on?1:0.7); m.scale.setScalar(sc);});
+    updateStats(); renderList(); selectJointKeep();
+  }
+  function selectJointKeep(){var keep=curJoint; selectJoint(keep,false);}
+  // THREE setup
+  function cylBetween(a,b,r,mat){
+    var va=new THREE.Vector3(a[0],a[1],a[2]), vb=new THREE.Vector3(b[0],b[1],b[2]); var dir=new THREE.Vector3().subVectors(vb,va); var len=dir.length();
+    var geo=new THREE.CylinderGeometry(r,r,len,24,1); var mesh=new THREE.Mesh(geo,mat); mesh.position.copy(va).add(vb).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize()); return mesh;
+  }
+  function init3D(){
+    if(!window.THREE){document.getElementById('weldFallback').style.display='grid'; return;}
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); stage.insertBefore(renderer.domElement,stage.firstChild);
+    scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a1424); scene.fog=new THREE.Fog(0x0a1424,12,22);
+    camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+    scene.add(new THREE.AmbientLight(0xffffff,0.75)); var dl=new THREE.DirectionalLight(0xffffff,1.1); dl.position.set(5,8,6); scene.add(dl); var dl2=new THREE.DirectionalLight(0x3d9bff,0.6); dl2.position.set(-6,2,-4); scene.add(dl2);
+    var grid=new THREE.GridHelper(10,20,0x223650,0x16263f); grid.position.y=-2.1; scene.add(grid);
+    group=new THREE.Group(); scene.add(group);
+    pipeMat=new THREE.MeshStandardMaterial({color:0x2f7fd6,roughness:0.35,metalness:0.55});
+    var steel=new THREE.MeshStandardMaterial({color:0x9db0c6,roughness:0.4,metalness:0.7});
+    // main path
+    for(var i=0;i<PATH.length-1;i++) group.add(cylBetween(PATH[i],PATH[i+1],0.32,pipeMat));
+    // branches
+    group.add(cylBetween([-1.2,-0.6,0],[-1.2,-0.6,-1.6],0.26,pipeMat));
+    group.add(cylBetween([-1.2,-0.6,0],[-1.2,-1.9,0],0.26,pipeMat));
+    // elbows spheres
+    PATH.forEach(function(p){var s=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,18),pipeMat); s.position.set(p[0],p[1],p[2]); group.add(s);});
+    // flanges at ends
+    [[-3.2,-0.6,0],[2.7,-1.1,0.9],[-1.2,-0.6,-1.6]].forEach(function(p){var f=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.14,28),steel); f.position.set(p[0],p[1],p[2]); f.rotation.z=Math.PI/2; group.add(f);});
+    // dims group
+    dimsGroup=new THREE.Group();
+    var dimMat=new THREE.LineBasicMaterial({color:0x2ed3a0});
+    function line(pts){var g=new THREE.BufferGeometry().setFromPoints(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2])})); dimsGroup.add(new THREE.Line(g,dimMat));}
+    line([[-3.2,-1.25,0],[-1.2,-1.25,0]]); line([[-3.2,-1.4,0],[-3.2,-1.1,0]]); line([[-1.2,-1.4,0],[-1.2,-1.1,0]]);
+    line([[-0.55,1.3,0],[-0.55,-0.6,0]]); line([[1.5,1.95,0],[ -1.2,1.95,0]]); line([[-1.2,2.1,0],[-1.2,1.8,0]]); line([[1.5,2.1,0],[1.5,1.8,0]]);
+    group.add(dimsGroup);
+    // joints
+    JOINT_POS.forEach(function(p,i){
+      var m=new THREE.Mesh(new THREE.SphereGeometry(0.15,20,16),new THREE.MeshStandardMaterial({color:COLORS[spool().joints[i].status],roughness:0.25,metalness:0.2,emissive:0x222222}));
+      m.position.set(p[0],p[1],p[2]); m.userData.index=i; group.add(m); jointMeshes.push(m);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.025,10,28),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.4})); ring.position.set(p[0],p[1],p[2]); ring.rotation.x=Math.PI/2; group.add(ring);
+    });
+    // labels
+    labelsEl.innerHTML=''; spool().joints.forEach(function(j,i){var d=document.createElement('div'); d.className='weld-label'; d.textContent=j.id; labelsEl.appendChild(d);});
+    raycaster=new THREE.Raycaster(); pointer=new THREE.Vector2();
+    resize(); animate();
+    // interactions
+    var el=renderer.domElement;
+    el.addEventListener('pointerdown',function(e){dragging=true;moved=0;lastX=e.clientX;lastY=e.clientY; el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',function(e){if(!dragging)return; var dx=e.clientX-lastX, dy=e.clientY-lastY; moved+=Math.abs(dx)+Math.abs(dy); az-=dx*0.008; pol=Math.max(0.15,Math.min(2.9,pol-dy*0.008)); lastX=e.clientX; lastY=e.clientY;});
+    el.addEventListener('pointerup',function(e){dragging=false; if(moved<6){pick(e);} });
+    el.addEventListener('wheel',function(e){e.preventDefault(); dist=Math.max(4.5,Math.min(13,dist+e.deltaY*0.01));},{passive:false});
+    el.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); if(pinchD) dist=Math.max(4.5,Math.min(13,dist+(pinchD-d)*0.02)); pinchD=d;}},{passive:true});
+    el.addEventListener('touchend',function(){pinchD=0});
+    window.addEventListener('resize',resize);
+  }
+  function pick(e){
+    var r=renderer.domElement.getBoundingClientRect(); pointer.x=((e.clientX-r.left)/r.width)*2-1; pointer.y=-((e.clientY-r.top)/r.height)*2+1; raycaster.setFromCamera(pointer,camera); var hits=raycaster.intersectObjects(jointMeshes); if(hits.length) selectJoint(hits[0].object.userData.index,true);
+  }
+  function resize(){if(!renderer)return; var w=stage.clientWidth,h=stage.clientHeight||440; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();}
+  function animate(){
+    requestAnimationFrame(animate); if(!renderer)return;
+    camera.position.set(dist*Math.sin(pol)*Math.sin(az),dist*Math.cos(pol),dist*Math.sin(pol)*Math.cos(az)); camera.lookAt(0,0.1,0);
+    // labels projection
+    var show=document.getElementById('tgLabels').getAttribute('aria-pressed')==='true';
+    var w=stage.clientWidth,h=stage.clientHeight;
+    document.querySelectorAll('.weld-label').forEach(function(el,i){
+      if(!show){el.style.display='none';return;}
+      var v=new THREE.Vector3(JOINT_POS[i][0],JOINT_POS[i][1],JOINT_POS[i][2]); v.applyMatrix4(group.matrixWorld); v.project(camera);
+      if(v.z>1){el.style.display='none';return;}
+      el.style.display='block'; el.style.left=((v.x*0.5+0.5)*w)+'px'; el.style.top=((-v.y*0.5+0.5)*h)+'px';
+      el.style.opacity=(filter==='Todos'||spool().joints[i].status===filter)?'1':'.3';
+    });
+    renderer.render(scene,camera);
+  }
+  // UI events
+  document.querySelectorAll('.spool-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.spool-btn').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); curSpool=b.getAttribute('data-spool'); curJoint=0; refreshJointColors();});});
+  var VIEWS={iso:[0.7,1.05,8.2],planta:[0.7,0.12,9],elev:[0,1.55,8.6],lat:[Math.PI/2,1.35,8.6]};
+  document.querySelectorAll('.wview').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.wview').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); var v=VIEWS[b.getAttribute('data-wview')]; az=v[0];pol=v[1];dist=v[2];});});
+  document.getElementById('btnResetView').addEventListener('click',function(){az=0.7;pol=1.05;dist=8.2;});
+  document.getElementById('tgXray').addEventListener('click',function(){var on=this.getAttribute('aria-pressed')==='true'; this.setAttribute('aria-pressed',String(!on)); if(pipeMat){pipeMat.transparent=!on; pipeMat.opacity=!on?0.22:1; pipeMat.wireframe=false;}});
+  document.getElementById('tgDims').addEventListener('click',function(){var on=this.getAttribute('aria-pressed')==='true'; this.setAttribute('aria-pressed',String(!on)); if(dimsGroup) dimsGroup.visible=!on;});
+  document.getElementById('tgLabels').addEventListener('click',function(){var on=this.getAttribute('aria-pressed')==='true'; this.setAttribute('aria-pressed',String(!on));});
+  document.querySelectorAll('.fbtn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); filter=b.getAttribute('data-filter'); refreshJointColors();});});
+  document.querySelectorAll('#statusSet button').forEach(function(b){b.addEventListener('click',function(){spool().joints[curJoint].status=b.getAttribute('data-status'); if(b.getAttribute('data-status')==='Aprovada') spool().joints[curJoint].ndt='RX 100% · Aprovado'; refreshJointColors();});});
+  // report
+  var modal=document.getElementById('reportModal');
+  function buildReport(){
+    var j=spool().joints, ok=j.filter(function(x){return x.status==='Aprovada'}).length;
+    var lines=['LAUDO — MAPA DE SOLDA 3D (EXEMPLO FICTÍCIO)','Spool: '+curSpool+' · Linha '+spool().line,spool().meta,'Gerado em: '+new Date().toLocaleString('pt-BR'),'','RESUMO: '+ok+'/'+j.length+' aprovadas ('+Math.round(ok/j.length*100)+'%)','','JUNTAS:'];
+    j.forEach(function(x){lines.push(x.id+' · '+x.type+' · '+x.status+' · Soldador '+x.welder+' · '+x.wps+' · '+x.ndt);});
+    lines.push('','Observação: demonstração ilustrativa do CAD-Viwer / Viewer Tube. Dados fictícios, sem valor de inspeção real.');
+    return lines.join('\n');
+  }
+  document.getElementById('btnReport').addEventListener('click',function(){document.getElementById('reportText').textContent=buildReport(); modal.classList.add('open');});
+  document.getElementById('btnCloseReport').addEventListener('click',function(){modal.classList.remove('open')});
+  modal.addEventListener('click',function(e){if(e.target===modal) modal.classList.remove('open')});
+  document.getElementById('btnDownloadReport').addEventListener('click',function(){var blob=new Blob([buildReport()],{type:'text/plain;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='laudo-'+curSpool.toLowerCase()+'.txt'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href)},800);});
+  document.getElementById('btnCopyReport').addEventListener('click',function(){var t=buildReport(); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){document.getElementById('copyMsg').textContent='Copiado ✓';});});
+  init3D(); updateStats(); selectJoint(2,false);
+  setTimeout(resize,300);
+})();
+</script>
 
 <script>
 (function(){
@@ -497,14 +811,5 @@ if (gal) {
 }
 })();
 </script>
-
-<section id="mapa-solda-3d" style="max-width:1080px;margin:0 auto;padding:48px 20px;box-sizing:border-box">
-  <h2 style="font:800 26px/1.2 system-ui,sans-serif;margin:0 0 10px">Mapa de Solda 3D &mdash; Demo Interativa</h2>
-  <p style="font:400 15px/1.6 system-ui,sans-serif;margin:0 0 18px;opacity:.85">O spool SP-001 em 3D real: gire, aproxime, troque a vista, ligue o raio-X e clique em cada uma das 12 juntas para abrir a ficha completa, mudar o status e gerar o laudo.</p>
-  <div style="border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.12)">
-    <iframe src="mapa-de-solda-3d/" title="Mapa de Solda 3D — Demo Interativa" style="display:block;width:100%;height:720px;border:0" loading="lazy"></iframe>
-  </div>
-  <p style="margin:16px 0 0"><a href="mapa-de-solda-3d/" style="display:inline-block;font:700 14px/1 system-ui,sans-serif;background:#f5c542;color:#111;border-radius:999px;padding:13px 22px;text-decoration:none">Abrir a demo em tela cheia</a></p>
-</section>
 </body>
 </html>
