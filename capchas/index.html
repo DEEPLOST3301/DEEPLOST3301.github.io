@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0a0c0a" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f2f0e9" media="(prefers-color-scheme: light)" />
+<link rel="icon" href="data:," />
+<title>Capchas — Módulo de Demonstração</title>
+<script>
+  // Detecção de dispositivo (interna, sem mudar a aparência)
+  (function(){function d(){var w=innerWidth,t=('ontouchstart'in window)||navigator.maxTouchPoints>0,m=matchMedia('(pointer: coarse)').matches,h=matchMedia('(hover: hover)').matches;var k=w<640||(m&&w<900)?(w<640?'celular':'tablet'):(t&&!h?'tablet':'computador');document.documentElement.dataset.device=k;document.documentElement.dataset.touch=t?'sim':'nao';}d();addEventListener('resize',d);addEventListener('orientationchange',d);})();
+</script>
+<style>
+  :root{
+    --bg:#0a0c0a; --bg2:#101410; --panel:#12160f; --panel2:#171c12;
+    --line:#2a331f; --line2:#3d4a2a;
+    --ink:#e8ead9; --muted:#9aa48a; --faint:#6b755c;
+    --acid:#b7e33c; --acid-dim:#7fa324; --red:#ff4b3e; --amber:#ffb02e;
+    --ok:#57e389; --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f2f0e9; --bg2:#e9e7db; --panel:#fbfaf5; --panel2:#f0eee2; --line:#cfccba; --line2:#a9a68d; --ink:#171a10; --muted:#4c5140; --faint:#767a63; --acid:#5d7d0e; --acid-dim:#47620a; --red:#c62a20; --amber:#9a6200; --ok:#177245; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+  button,[role="button"]{min-height:44px;touch-action:manipulation}
+  ::selection{background:var(--acid);color:#0a0c0a}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* textura: grade + varredura */
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.14) 3px 4px);}
+  @media (prefers-color-scheme: light){.scan{opacity:.25}}
+  main,header.top,footer{position:relative;z-index:1}
+
+  /* topo */
+  header.top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-weight:700;letter-spacing:.14em;font-size:15px}
+  .brand .mark{width:38px;height:38px;border:1.5px solid var(--acid);display:grid;place-items:center;color:var(--acid);font-size:19px;flex:none}
+  .brand small{display:block;letter-spacing:.3em;font-size:9px;color:var(--muted);font-weight:500;margin-top:2px}
+  .clock{font-family:var(--mono);font-size:12px;color:var(--amber);border:1px solid var(--line2);padding:8px 12px;letter-spacing:.08em;white-space:nowrap}
+  .clock b{color:var(--ink)}
+
+  /* hero */
+  .hero{padding:56px 0 34px;border-bottom:1px solid var(--line);
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-position:center top}
+  .hero .mask{background:radial-gradient(ellipse 90% 100% at 50% 0%,transparent 40%,var(--bg) 100%);margin:-56px -20px -34px;padding:56px 20px 34px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.34em;color:var(--acid);text-transform:uppercase}
+  h1{font-size:clamp(52px,11vw,118px);line-height:.92;margin:14px 0 6px;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+  h1 .thin{display:block;font-weight:300;color:var(--muted);font-size:.42em;letter-spacing:.22em;margin-top:10px}
+  .cursor{display:inline-block;width:.55em;height:.14em;background:var(--acid);vertical-align:baseline;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .hero p.lead{max-width:640px;font-size:clamp(16px,2.4vw,19px);line-height:1.6;color:var(--muted)}
+  .hero p.lead strong{color:var(--ink)}
+  .stats{display:flex;flex-wrap:wrap;gap:0;margin-top:30px;border:1px solid var(--line)}
+  .stat{flex:1 1 150px;padding:16px 18px;border-right:1px solid var(--line);background:var(--panel)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-family:var(--mono);font-size:26px;color:var(--acid)}
+  .stat span{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+
+  section{padding:44px 0}
+  h2{font-size:clamp(26px,4.5vw,38px);margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+  .sec-sub{color:var(--muted);max-width:680px;line-height:1.6;margin:0 0 26px}
+
+  /* laboratório */
+  .lab{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  @media (max-width:860px){.lab{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);padding:20px}
+  .panel h3{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--faint);text-transform:uppercase;margin:0 0 14px}
+  .proto-list{display:grid;gap:8px}
+  .proto{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:12px 14px;cursor:pointer;font-family:var(--sans)}
+  .proto b{display:block;font-size:15px}
+  .proto span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+  .proto[aria-pressed="true"]{border-color:var(--acid);box-shadow:inset 3px 0 0 var(--acid)}
+  .proto[aria-pressed="true"] b{color:var(--acid)}
+  .diff{display:flex;gap:6px}
+  .diff button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:13px;cursor:pointer;padding:8px 0}
+  .diff button[aria-pressed="true"]{background:var(--acid);color:#0d1005;border-color:var(--acid);font-weight:700}
+  .gen{width:100%;margin-top:16px;background:var(--acid);color:#0d1005;border:0;font-weight:800;font-size:16px;letter-spacing:.04em;padding:14px;cursor:pointer;text-transform:uppercase}
+  .gen:hover{background:var(--acid-dim);color:#fff}
+  .seedbox{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all;line-height:1.7;margin-top:14px;border-top:1px dashed var(--line2);padding-top:12px}
+  .seedbox b{color:var(--amber)}
+
+  /* palco do desafio */
+  .stage{background:var(--panel);border:1px solid var(--line);min-height:430px;display:flex;flex-direction:column}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .stage-head .name{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .hud{display:flex;gap:8px;font-family:var(--mono);font-size:12px}
+  .hud span{border:1px solid var(--line2);padding:6px 10px;color:var(--muted)}
+  .hud span b{color:var(--ink)}
+  .hud .time b{color:var(--amber)}
+  .hud .time.urgent b{color:var(--red);animation:blink .5s steps(1) infinite}
+  .stage-body{padding:24px 20px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+  .instruction{font-size:17px;line-height:1.55;max-width:520px}
+  .instruction b{color:var(--acid)}
+  .empty{color:var(--faint);font-family:var(--mono);font-size:13.5px;line-height:1.8;max-width:420px}
+  .empty .big{font-size:40px;color:var(--line2);display:block;margin-bottom:8px}
+
+  /* pads sequência */
+  .pads{display:grid;grid-template-columns:repeat(3,84px);gap:10px}
+  @media (max-width:420px){.pads{grid-template-columns:repeat(3,72px)}}
+  .pad{height:84px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-size:30px;cursor:pointer;font-family:var(--mono)}
+  @media (max-width:420px){.pad{height:72px}}
+  .pad.lit{background:var(--acid);color:#0d1005;border-color:var(--acid);box-shadow:0 0 26px color-mix(in srgb,var(--acid) 55%,transparent)}
+  .pad:disabled{opacity:.45;cursor:default}
+  .pad.ok{border-color:var(--ok);color:var(--ok)}
+  .pad.bad{border-color:var(--red);color:var(--red)}
+
+  /* grade */
+  .grid6{display:grid;grid-template-columns:repeat(6,52px);gap:6px}
+  @media (max-width:420px){.grid6{grid-template-columns:repeat(6,44px)}}
+  .cell{height:52px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:19px;cursor:pointer;font-family:var(--mono);padding:0}
+  @media (max-width:420px){.cell{height:44px}}
+  .cell.sel{background:var(--acid);color:#0d1005;border-color:var(--acid);font-weight:700}
+  .keymap{display:grid;grid-template-columns:repeat(6,16px);gap:3px;justify-content:center}
+  .keymap i{width:16px;height:16px;border:1px solid var(--line2);display:block}
+  .keymap i.on{background:var(--amber);border-color:var(--amber)}
+
+  /* código canvas */
+  canvas.code{max-width:100%;height:auto;border:1px solid var(--line2);background:#0d0f0a}
+  .answer-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:460px}
+  .answer-row input{flex:1 1 200px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:19px;letter-spacing:.3em;text-transform:uppercase;padding:12px 14px;min-height:48px;text-align:center}
+  .answer-row input:focus{outline:2px solid var(--acid);outline-offset:1px}
+  .btn{background:var(--ink);color:var(--bg);border:0;font-weight:800;padding:12px 22px;cursor:pointer;font-size:15px;min-height:48px}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+  .btn:hover{opacity:.88}
+
+  /* frase */
+  .wordbank,.wordline{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+  .wordline{min-height:52px;border:1px dashed var(--line2);padding:8px;width:100%;align-items:center}
+  .word{background:var(--panel2);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:15px;padding:10px 14px;cursor:pointer}
+  .word:hover{border-color:var(--acid)}
+  .wordline .word{background:var(--acid);color:#0d1005;border-color:var(--acid);font-weight:700}
+
+  /* chave do operador */
+  .keypanel{border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 7%,var(--panel));padding:16px 18px;margin-top:18px;width:100%;text-align:left}
+  .keypanel h4{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--amber);text-transform:uppercase}
+  .keypanel p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--muted)}
+  .keypanel p b{color:var(--ink)}
+  .keypanel .phrase{font-family:var(--mono);font-size:16px;color:var(--amber);letter-spacing:.06em;line-height:1.7}
+  .hidden-key{filter:blur(7px);user-select:none;pointer-events:none}
+
+  .verdict{font-family:var(--mono);font-size:15px;padding:12px 18px;border:1px solid;display:none;width:100%;max-width:560px}
+  .verdict.show{display:block}
+  .verdict.ok{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+  .verdict.no{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+
+  /* console */
+  .console{margin-top:18px;background:#0b0d09;border:1px solid var(--line);color:#c9d6a5;font-family:var(--mono);font-size:12.5px;line-height:1.75;padding:14px 16px;height:148px;overflow-y:auto}
+  @media (prefers-color-scheme: light){.console{background:#14170e;color:#c9d6a5}}
+  .console .t{color:#7d8a63}
+  .console .e-ok{color:#57e389}.console .e-no{color:#ff6b61}.console .e-warn{color:#ffb02e}
+
+  /* princípios */
+  .principles{border-top:1px solid var(--line)}
+  .prow{display:grid;grid-template-columns:64px 1fr 1.4fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  @media (max-width:640px){.prow{grid-template-columns:40px 1fr}.prow p{grid-column:2}}
+  .prow .n{font-family:var(--mono);color:var(--acid);font-size:15px}
+  .prow h3{margin:0;font-size:19px}
+  .prow p{margin:0;color:var(--muted);line-height:1.65;font-size:15px}
+  .note{border:1px solid var(--line2);background:var(--panel);padding:18px 20px;font-size:14.5px;line-height:1.7;color:var(--muted)}
+  .note b{color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--faint);font-size:13.5px;line-height:1.8}
+  footer .sig{font-family:var(--mono);letter-spacing:.14em;color:var(--muted);font-size:12px;text-transform:uppercase}
+  footer b{color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark" aria-hidden="true">▦</span><span>CAPCHAS<small>MÓDULO DE DEMONSTRAÇÃO</small></span></div>
+    <div class="clock" aria-label="Horário oficial de Brasília">HORÁRIO OFICIAL · <b id="clock">--:--:-- BRT</b></div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero"><div class="mask"><div class="wrap">
+    <div class="kicker">Engenharia de defesa · Acesso autorizado</div>
+    <h1>Capchas<span class="thin">Quem não conhece, não entra <span class="cursor" aria-hidden="true"></span></span></h1>
+    <p class="lead">Um módulo de demonstração para criar <strong>capchas únicos e deliberadamente difíceis</strong> — desafios que não se resolvem com força bruta nem com automação, mas com <strong>conhecimento prévio do protocolo</strong>. Cada desafio nasce de uma seed exclusiva, expira em segundos e nunca se repete igual.</p>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>Protocolos de desafio</span></div>
+      <div class="stat"><b>1×</b><span>Seed única por desafio</span></div>
+      <div class="stat"><b>60s</b><span>Janela de expiração</span></div>
+      <div class="stat"><b>0</b><span>Dados saem do navegador</span></div>
+    </div>
+  </div></div></div>
+
+  <!-- LABORATÓRIO -->
+  <section id="lab"><div class="wrap">
+    <h2>Laboratório de desafios</h2>
+    <p class="sec-sub">Escolha um protocolo, ajuste a dificuldade e gere um desafio. A <strong>Chave do Operador</strong> simula o conhecimento que só a pessoa autorizada recebe antes — sem ela, o desafio é praticamente impossível. Com ela, leva segundos.</p>
+
+    <div class="lab">
+      <div class="panel">
+        <h3>1 · Protocolo</h3>
+        <div class="proto-list" id="protoList">
+          <button class="proto" data-proto="seq" aria-pressed="true"><b>Sequência Fantasma</b><span>Uma sequência de símbolos pisca e some. Só reproduz quem memorizou o padrão exibido.</span></button>
+          <button class="proto" data-proto="grade" aria-pressed="false"><b>Grade Tática</b><span>Um mapa-chave define as células exatas de uma grade 6×6. Sem o mapa, são 36 palpites.</span></button>
+          <button class="proto" data-proto="codigo" aria-pressed="false"><b>Código Deformado</b><span>Código desenhado com distorção, ruído e interferência — ilegível para OCR, treinável para humanos.</span></button>
+          <button class="proto" data-proto="frase" aria-pressed="false"><b>Frase de Protocolo</b><span>As palavras da frase de acesso chegam embaralhadas. Só monta quem já conhece a frase.</span></button>
+        </div>
+        <h3 style="margin-top:22px">2 · Dificuldade</h3>
+        <div class="diff" id="diffRow">
+          <button data-diff="1" aria-pressed="false">I</button>
+          <button data-diff="2" aria-pressed="false">II</button>
+          <button data-diff="3" aria-pressed="true">III</button>
+          <button data-diff="4" aria-pressed="false">IV</button>
+          <button data-diff="5" aria-pressed="false">V</button>
+        </div>
+        <button class="gen" id="genBtn">⚠ Gerar novo capcha</button>
+        <div class="seedbox" id="seedBox">SEED · <b>aguardando geração</b><br>ENTROPIA · — · TENTATIVAS · —</div>
+      </div>
+
+      <div>
+        <div class="stage" aria-live="polite">
+          <div class="stage-head">
+            <span class="name" id="stageName">Nenhum desafio ativo</span>
+            <div class="hud">
+              <span>TENTATIVAS <b id="hudAtt">—</b></span>
+              <span class="time" id="hudTimeWrap">TEMPO <b id="hudTime">—</b></span>
+            </div>
+          </div>
+          <div class="stage-body" id="stageBody">
+            <div class="empty"><span class="big" aria-hidden="true">▦</span>O palco está vazio.<br>Configure o protocolo ao lado e clique em<br><b>GERAR NOVO CAPCHA</b> para iniciar a demonstração.</div>
+          </div>
+        </div>
+        <div id="keySlot"></div>
+        <div class="console" id="console" aria-label="Console da sessão"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- PRINCÍPIOS -->
+  <section class="principles"><div class="wrap">
+    <h2>Por que funciona</h2>
+    <p class="sec-sub">Um capcha comum pergunta “você é humano?”. Um Capcha pergunta outra coisa: <strong>“você foi autorizado a saber como isto se resolve?”</strong></p>
+    <div class="prow"><span class="n">01</span><h3>Conhecimento prévio</h3><p>A resposta certa depende de algo combinado antes — uma frase, um mapa, um padrão. Quem chega de fora vê apenas ruído; quem conhece o protocolo reconhece a estrutura na hora.</p></div>
+    <div class="prow"><span class="n">02</span><h3>Unicidade por seed</h3><p>Cada desafio é gerado de uma seed aleatória exclusiva. Não existe gabarito fixo para vazar, revender ou treinar um resolvedor: o desafio de agora não serve para o próximo acesso.</p></div>
+    <div class="prow"><span class="n">03</span><h3>Expiração curta</h3><p>A janela de resolução é de segundos. Mesmo que alguém capture um desafio, ele morre antes de poder ser repassado, analisado ou resolvido por terceiros.</p></div>
+    <div class="prow"><span class="n">04</span><h3>Anti-automação por desenho</h3><p>Distorção visual, ordem embaralhada e memória de sequência atacam exatamente onde OCR e bots são fortes — e exploram o que humanos treinados fazem sem esforço.</p></div>
+    <div class="note" style="margin-top:26px"><b>Finalidade.</b> Este módulo é uma <b>demonstração de engenharia de defesa</b>: proteger acessos sensíveis contra curiosos e automação, permitindo a passagem apenas de pessoas previamente autorizadas e treinadas no protocolo. Nenhum desafio gerado aqui sai do seu navegador.</div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="sig">Capchas · Módulo de demonstração</div>
+  <p>Desenvolvido por <b>Kayke O Anjo</b> — engenharia de defesa e acesso autorizado.<br>
+  Base Segura TIIA · CNPJ 64.229.250/0001-80</p>
+</div></footer>
+
+<script>
+(function(){
+  "use strict";
+  // relógio BRT
+  var clockEl=document.getElementById('clock');
+  function tick(){try{clockEl.textContent=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'America/Sao_Paulo'}).format(new Date())+' BRT';}catch(e){}}
+  tick(); setInterval(tick,1000);
+
+  var $=function(id){return document.getElementById(id);};
+  var stageBody=$('stageBody'), stageName=$('stageName'), keySlot=$('keySlot'),
+      hudAtt=$('hudAtt'), hudTime=$('hudTime'), hudTimeWrap=$('hudTimeWrap'),
+      seedBox=$('seedBox'), cons=$('console');
+
+  var state={proto:'seq', diff:3, active:false, attempts:0, maxAttempts:3, timer:null, timeLeft:0, seed:'', answer:null, lock:false};
+
+  function now(){var d=new Date();return d.toTimeString().slice(0,8);}
+  function log(msg, cls){
+    var line=document.createElement('div');
+    line.innerHTML='<span class="t">['+now()+']</span> '+(cls?'<span class="'+cls+'">'+msg+'</span>':msg);
+    cons.appendChild(line); cons.scrollTop=cons.scrollHeight;
+  }
+  log('módulo capchas inicializado · aguardando geração de desafio');
+
+  function rand(n){return Math.floor(Math.random()*n);}
+  function pick(arr){return arr[rand(arr.length)];}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rand(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function hex(n){var s='';var c='0123456789abcdef';for(var i=0;i<n;i++)s+=c[rand(16)];return s;}
+  function timeFor(diff){return [45,50,60,55,45][diff-1];}
+
+  // seleção de protocolo / dificuldade
+  $('protoList').addEventListener('click',function(e){
+    var b=e.target.closest('.proto'); if(!b)return;
+    document.querySelectorAll('.proto').forEach(function(p){p.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true'); state.proto=b.dataset.proto;
+    log('protocolo selecionado · '+b.querySelector('b').textContent.toLowerCase());
+  });
+  $('diffRow').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    document.querySelectorAll('#diffRow button').forEach(function(p){p.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true'); state.diff=parseInt(b.dataset.diff,10);
+    log('dificuldade ajustada · nível '+state.diff);
+  });
+
+  function stopTimer(){if(state.timer){clearInterval(state.timer);state.timer=null;}}
+  function startTimer(){
+    stopTimer(); state.timeLeft=timeFor(state.diff); hudTime.textContent=state.timeLeft+'s'; hudTimeWrap.classList.remove('urgent');
+    state.timer=setInterval(function(){
+      state.timeLeft--; hudTime.textContent=Math.max(state.timeLeft,0)+'s';
+      if(state.timeLeft<=10)hudTimeWrap.classList.add('urgent');
+      if(state.timeLeft<=0){stopTimer(); fail('TEMPO ESGOTADO — o desafio expirou e foi destruído. Gere um novo.');}
+    },1000);
+  }
+  function verdict(html, ok){
+    var v=document.createElement('div'); v.className='verdict show '+(ok?'ok':'no'); v.innerHTML=html;
+    stageBody.appendChild(v);
+  }
+  function success(){
+    stopTimer(); state.active=false;
+    verdict('✔ ACESSO DEMONSTRADO — protocolo reconhecido em '+(timeFor(state.diff)-state.timeLeft)+'s, com '+state.attempts+' tentativa(s). É assim que entra quem já conhece.', true);
+    log('verificação aprovada · acesso demonstrado','e-ok');
+  }
+  function fail(msg){
+    stopTimer(); state.active=false;
+    verdict('✖ '+msg, false);
+    log('desafio encerrado · '+msg.toLowerCase(),'e-no');
+    disableStage();
+  }
+  function wrongAttempt(){
+    state.attempts++; hudAtt.textContent=state.attempts+'/'+state.maxAttempts;
+    log('tentativa '+state.attempts+' rejeitada','e-warn');
+    if(state.attempts>=state.maxAttempts){ fail('LIMITE DE TENTATIVAS — o desafio foi destruído. Em produção, o acesso seria bloqueado e registrado.'); return true; }
+    return false;
+  }
+  function disableStage(){ stageBody.querySelectorAll('button,input').forEach(function(el){el.disabled=true;}); }
+
+  function begin(name){
+    state.active=true; state.lock=false; state.attempts=0; state.maxAttempts=state.diff>=4?2:3;
+    state.seed=hex(8)+'-'+hex(4)+'-'+hex(12);
+    stageName.textContent=name; hudAtt.textContent='0/'+state.maxAttempts;
+    seedBox.innerHTML='SEED · <b>'+state.seed+'</b><br>ENTROPIA · '+(96+state.diff*16)+' bits estimados · TENTATIVAS · máx. '+state.maxAttempts;
+    keySlot.innerHTML=''; stageBody.innerHTML='';
+    log('desafio gerado · seed '+state.seed.slice(0,13)+'… · nível '+state.diff);
+    startTimer();
+  }
+  function keyPanel(html){
+    keySlot.innerHTML='<div class="keypanel"><h4>🔑 Chave do Operador — conhecimento prévio do autorizado</h4>'+html+
+      '<p style="margin-top:10px"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:36px"><input type="checkbox" id="hideKey" style="width:20px;height:20px"> Ocultar a chave (simular a visão de quem não conhece)</label></p></div>';
+    $('hideKey').addEventListener('change',function(){
+      keySlot.querySelectorAll('.keycontent').forEach(function(el){el.classList.toggle('hidden-key',this.checked);},this);
+      log(this.checked?'chave oculta · visão de um visitante sem protocolo':'chave visível · visão do operador autorizado');
+    });
+  }
+
+  var GLYPHS=['◆','▲','●','■','✚','⬟','⬢','✦','◉'];
+
+  /* ---------- SEQUÊNCIA FANTASMA ---------- */
+  function genSeq(){
+    begin('Sequência Fantasma · Nível '+state.diff);
+    var len=3+state.diff; // 4..8
+    var seq=[]; for(var i=0;i<len;i++)seq.push(rand(9));
+    state.answer=seq;
+    var ins=document.createElement('p'); ins.className='instruction';
+    ins.innerHTML='Observe a sequência de <b>'+len+' símbolos</b> que vai piscar nos blocos. Quando ela sumir, <b>reproduza na mesma ordem</b>. Quem não viu, não tem como adivinhar.';
+    stageBody.appendChild(ins);
+    var pads=document.createElement('div'); pads.className='pads';
+    var padEls=[];
+    for(var k=0;k<9;k++){var b=document.createElement('button');b.className='pad';b.textContent=GLYPHS[k];b.disabled=true;pads.appendChild(b);padEls.push(b);}
+    stageBody.appendChild(pads);
+    keyPanel('<div class="keycontent"><p>Na operação real, o operador treina o reflexo de leitura da sequência em sessões prévias. Nesta demonstração, a sequência é exibida uma única vez, em velocidade de nível '+state.diff+'.</p></div>');
+    log('exibindo sequência única de '+len+' passos…');
+    var speed=Math.max(950-state.diff*130,300), idx=0, input=[];
+    setTimeout(function(){
+      var iv=setInterval(function(){
+        if(idx>0)padEls[seq[idx-1]].classList.remove('lit');
+        if(idx>=seq.length){clearInterval(iv); enableInput(); return;}
+        padEls[seq[idx]].classList.add('lit'); idx++;
+      },speed);
+    },700);
+    function enableInput(){
+      if(!state.active)return;
+      padEls.forEach(function(p){p.disabled=false;});
+      ins.innerHTML='Sua vez. Toque nos blocos na <b>ordem exata</b> da sequência. Progresso: <b>0/'+len+'</b>';
+      log('janela de resposta aberta');
+      padEls.forEach(function(p,pi){
+        p.addEventListener('click',function(){
+          if(!state.active||state.lock)return;
+          p.classList.add('lit'); setTimeout(function(){p.classList.remove('lit');},160);
+          if(pi===seq[input.length]){
+            input.push(pi); p.classList.add('ok'); setTimeout(function(){p.classList.remove('ok');},250);
+            ins.innerHTML='Sua vez. Toque nos blocos na <b>ordem exata</b> da sequência. Progresso: <b>'+input.length+'/'+len+'</b>';
+            if(input.length===seq.length){state.attempts++;success();}
+          } else {
+            p.classList.add('bad'); setTimeout(function(){p.classList.remove('bad');},300);
+            input=[]; ins.innerHTML='Ordem quebrada — a sequência <b>recomeça do zero</b>. Progresso: <b>0/'+len+'</b>';
+            if(wrongAttempt())disableStage();
+          }
+        });
+      });
+    }
+  }
+
+  /* ---------- GRADE TÁTICA ---------- */
+  function genGrade(){
+    begin('Grade Tática · Nível '+state.diff);
+    var total=6*6, count=3+state.diff; // 4..8 células
+    var cells=shuffle(Array.from({length:total},function(_,i){return i;})).slice(0,count).sort(function(a,b){return a-b;});
+    state.answer=cells;
+    var ins=document.createElement('p'); ins.className='instruction';
+    ins.innerHTML='Selecione <b>exatamente as '+count+' células</b> marcadas no mapa-chave do operador e confirme. Qualquer célula a mais ou a menos destrói o desafio.';
+    stageBody.appendChild(ins);
+    var grid=document.createElement('div'); grid.className='grid6'; var selected={};
+    for(var i=0;i<total;i++){
+      var c=document.createElement('button'); c.className='cell'; c.textContent=GLYPHS[i%GLYPHS.length]; c.dataset.i=i;
+      c.addEventListener('click',function(){
+        if(!state.active)return; var n=+this.dataset.i;
+        if(selected[n]){delete selected[n];this.classList.remove('sel');}else{selected[n]=1;this.classList.add('sel');}
+      });
+      grid.appendChild(c);
+    }
+    stageBody.appendChild(grid);
+    var row=document.createElement('div'); row.className='answer-row';
+    var btn=document.createElement('button'); btn.className='btn'; btn.textContent='Confirmar grade';
+    btn.addEventListener('click',function(){
+      if(!state.active)return;
+      var got=Object.keys(selected).map(Number).sort(function(a,b){return a-b;});
+      var ok=got.length===cells.length&&got.every(function(v,j){return v===cells[j];});
+      if(ok){state.attempts++;success();} else if(wrongAttempt())disableStage();
+      else verdictFlash('✖ Grade não confere com o mapa-chave. Tentativa registrada.');
+    });
+    row.appendChild(btn); stageBody.appendChild(row);
+    var km='<div class="keymap">'; for(var m=0;m<total;m++)km+='<i class="'+(cells.indexOf(m)>=0?'on':'')+'"></i>'; km+='</div>';
+    keyPanel('<div class="keycontent"><p>Este é o <b>mapa-chave</b> entregue ao autorizado antes do acesso. As células em âmbar são as únicas corretas:</p>'+km+'</div>');
+  }
+  function verdictFlash(msg){
+    var old=stageBody.querySelector('.verdict'); if(old)old.remove();
+    var v=document.createElement('div'); v.className='verdict show no'; v.textContent=msg; stageBody.appendChild(v);
+    setTimeout(function(){if(v.parentNode)v.remove();},2600);
+  }
+
+  /* ---------- CÓDIGO DEFORMADO ---------- */
+  function genCodigo(){
+    begin('Código Deformado · Nível '+state.diff);
+    var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', len=4+Math.ceil(state.diff/2), code='';
+    for(var i=0;i<len;i++)code+=chars[rand(chars.length)];
+    state.answer=code;
+    var ins=document.createElement('p'); ins.className='instruction';
+    ins.innerHTML='Leia o código através da <b>distorção e do ruído</b> e digite exatamente como aparece. OCR lê lixo; o olho treinado lê o código.';
+    stageBody.appendChild(ins);
+    var cv=document.createElement('canvas'); cv.width=460; cv.height=150; cv.className='code';
+    cv.setAttribute('role','img'); cv.setAttribute('aria-label','Código de verificação distorcido de '+len+' caracteres');
+    stageBody.appendChild(cv);
+    var ctx=cv.getContext('2d');
+    ctx.fillStyle='#0d0f0a'; ctx.fillRect(0,0,460,150);
+    // ruído de fundo
+    for(var d=0;d<500+state.diff*220;d++){ctx.fillStyle='rgba(183,227,60,'+(Math.random()*0.25)+')';ctx.fillRect(Math.random()*460,Math.random()*150,2,2);}
+    // linhas de interferência
+    ctx.lineWidth=1.4;
+    for(var l=0;l<3+state.diff;l++){ctx.strokeStyle='rgba(255,176,46,'+(0.35+Math.random()*0.4)+')';ctx.beginPath();var y0=Math.random()*150;ctx.moveTo(0,y0);for(var x=0;x<=460;x+=20)ctx.lineTo(x,y0+Math.sin(x/28+l)*10*(Math.random()+.5));ctx.stroke();}
+    // caracteres deformados
+    var step=420/len;
+    for(var ci=0;ci<len;ci++){
+      ctx.save(); var cx=30+ci*step+step/2, cy=78+Math.sin(ci*1.7)*10;
+      ctx.translate(cx,cy); ctx.rotate((Math.random()-.5)*0.65); ctx.transform(1,(Math.random()-.5)*0.45,0,1,0,0);
+      ctx.font='700 '+(44+rand(10))+'px "IBM Plex Mono",monospace';
+      ctx.fillStyle=['#b7e33c','#e8ead9','#ffb02e'][rand(3)]; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(code[ci],0,0); ctx.restore();
+    }
+    // grade de varredura por cima
+    ctx.fillStyle='rgba(0,0,0,0.16)'; for(var gy=0;gy<150;gy+=4)ctx.fillRect(0,gy,460,1.6);
+    var row=document.createElement('div'); row.className='answer-row';
+    var inp=document.createElement('input'); inp.type='text'; inp.maxLength=len; inp.placeholder='•'.repeat(len);
+    inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','characters'); inp.setAttribute('aria-label','Digite o código');
+    var btn=document.createElement('button'); btn.className='btn'; btn.textContent='Verificar';
+    function check(){
+      if(!state.active)return;
+      if(inp.value.trim().toUpperCase()===code){state.attempts++;success();}
+      else { inp.value=''; if(wrongAttempt())disableStage(); else verdictFlash('✖ Código não confere. O ruído venceu desta vez — tente de novo.'); }
+    }
+    btn.addEventListener('click',check);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+    row.appendChild(inp); row.appendChild(btn); stageBody.appendChild(row);
+    keyPanel('<div class="keycontent"><p>Dica do operador: ignore as linhas âmbar e os pontos — o código tem <b>'+len+' caracteres</b>, sempre em <b>verde, branco ou âmbar</b>, um por coluna. Nesta demonstração o gabarito é: <span class="phrase">'+code.split('').join(' ')+'</span></p></div>');
+    setTimeout(function(){inp.focus();},100);
+  }
+
+  /* ---------- FRASE DE PROTOCOLO ---------- */
+  var PHRASES=[
+    'o anjo vigia a porta do norte',
+    'quem conhece a palavra atravessa em silencio',
+    'a chave antiga abre somente ao amanhecer',
+    'nenhum estranho pronuncia o nome da torre',
+    'o guardiao reconhece quem fala a frase certa'
+  ];
+  function genFrase(){
+    begin('Frase de Protocolo · Nível '+state.diff);
+    var phrase=pick(PHRASES), words=phrase.split(' ');
+    var use=state.diff<=2?words.slice(0,5):words;
+    state.answer=use.join(' ');
+    var ins=document.createElement('p'); ins.className='instruction';
+    ins.innerHTML='As palavras da <b>frase de acesso</b> chegaram embaralhadas. Monte a frase na <b>ordem exata</b> tocando nas palavras. Sem conhecer a frase, é um anagrama sem fim.';
+    stageBody.appendChild(ins);
+    var line=document.createElement('div'); line.className='wordline'; line.setAttribute('aria-label','Frase montada');
+    stageBody.appendChild(line);
+    var bank=document.createElement('div'); bank.className='wordbank'; stageBody.appendChild(bank);
+    var built=[];
+    shuffle(use).forEach(function(w){
+      var b=document.createElement('button'); b.className='word'; b.textContent=w;
+      b.addEventListener('click',function(){
+        if(!state.active||b.disabled)return;
+        b.disabled=true; b.style.opacity='.3'; built.push(w);
+        var chip=document.createElement('button'); chip.className='word'; chip.textContent=w;
+        chip.addEventListener('click',function(){
+          if(!state.active)return; built.splice(built.indexOf(w),1); chip.remove(); b.disabled=false; b.style.opacity='1';
+        });
+        line.appendChild(chip);
+      });
+      bank.appendChild(b);
+    });
+    var row=document.createElement('div'); row.className='answer-row';
+    var btn=document.createElement('button'); btn.className='btn'; btn.textContent='Confirmar frase';
+    btn.addEventListener('click',function(){
+      if(!state.active)return;
+      if(built.join(' ')===state.answer){state.attempts++;success();}
+      else if(wrongAttempt())disableStage(); else verdictFlash('✖ Essa não é a frase de protocolo. Tentativa registrada.');
+    });
+    row.appendChild(btn); stageBody.appendChild(row);
+    keyPanel('<div class="keycontent"><p>A frase combinada entre os autorizados é:</p><div class="phrase">“'+state.answer+'”</div></div>');
+  }
+
+  var gens={seq:genSeq, grade:genGrade, codigo:genCodigo, frase:genFrase};
+  $('genBtn').addEventListener('click',function(){
+    stopTimer(); gens[state.proto]();
+  });
+})();
+</script>
+</body>
+</html>

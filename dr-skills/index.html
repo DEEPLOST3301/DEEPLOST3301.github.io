@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e08" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6ec" />
+<link rel="icon" href="data:," />
+<title>Dr Skills — Gerador automático de skills para qualquer IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0e08; --bg2:#10160c; --panel:#131a0f; --panel2:#182114;
+    --line:rgba(190,242,100,.18); --line2:rgba(255,255,255,.08);
+    --ink:#eef5e2; --muted:#a7b598; --faint:#71805f;
+    --acc:#bef264; --acc-ink:#1a2405; --acc2:#fbbf24; --acc3:#fb7185;
+    --code-bg:#0c110a;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+    --r-lg:20px; --r-md:14px; --r-sm:9px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f6ec; --bg2:#ecefdc; --panel:#ffffff; --panel2:#f7f9ee;
+      --line:rgba(77,124,15,.28); --line2:rgba(30,41,10,.12);
+      --ink:#1c2610; --muted:#4c5a3a; --faint:#7c8a66;
+      --acc:#65a30d; --acc-ink:#ffffff; --acc2:#b45309; --acc3:#be123c;
+      --code-bg:#141a0d;
+      --shadow:0 24px 50px rgba(60,80,20,.16);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{overflow-x:hidden}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif; font-size:16.5px; line-height:1.6;
+    -webkit-tap-highlight-color:transparent;
+  }
+  ::selection{background:var(--acc); color:var(--acc-ink)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  button,[role="button"],select,input,summary{min-height:2.75rem}
+  a{color:var(--acc)}
+  :focus-visible{outline:2px solid var(--acc); outline-offset:3px; border-radius:4px}
+
+  /* ---------- floating nav ---------- */
+  .topnav{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60;
+    display:flex; gap:2px; align-items:center; padding:5px;
+    background:color-mix(in srgb, var(--panel) 82%, transparent);
+    border:1px solid var(--line2); border-radius:999px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 10px 30px rgba(0,0,0,.25); max-width:calc(100vw - 20px);
+  }
+  .topnav a{
+    color:var(--muted); text-decoration:none; font-size:.82rem; font-weight:600;
+    padding:9px 14px; border-radius:999px; white-space:nowrap; min-height:36px;
+    display:inline-flex; align-items:center; transition:color .2s, background .2s;
+  }
+  .topnav a:hover{color:var(--ink); background:var(--panel2)}
+  .topnav a.cta{background:var(--acc); color:var(--acc-ink)}
+  .topnav a.cta:hover{background:var(--acc); filter:brightness(1.08)}
+  @media (max-width:560px){ .topnav a{padding:9px 10px; font-size:.78rem} .topnav a.hideS{display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; padding:128px 20px 70px; overflow:hidden; isolation:isolate}
+  #heroCanvas{position:absolute; inset:0; width:100%; height:100%; z-index:-2; opacity:.85}
+  .hero::after{
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(60% 50% at 50% 0%, transparent 40%, var(--bg) 100%);
+  }
+  .hero-in{max-width:1060px; margin:0 auto; text-align:center}
+  .pill{
+    display:inline-flex; align-items:center; gap:9px; padding:8px 16px; border-radius:999px;
+    border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 70%, transparent);
+    font-family:"JetBrains Mono",monospace; font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+  }
+  .pill .dot{width:8px; height:8px; border-radius:50%; background:var(--acc); animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent)}55%{box-shadow:0 0 0 9px transparent}}
+  h1{
+    margin:26px 0 8px; font-size:clamp(2.6rem,8.5vw,5.6rem); line-height:.98; font-weight:900;
+    letter-spacing:-.02em; text-wrap:balance;
+  }
+  h1 .rot{display:inline-block; color:var(--acc); min-width:5ch}
+  h1 .rot2{color:var(--acc2)}
+  .hero p.lead{max-width:640px; margin:18px auto 0; color:var(--muted); font-size:clamp(1.02rem,2.4vw,1.22rem)}
+  .hero p.lead strong{color:var(--ink)}
+  .hero-cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:34px}
+  .btn{
+    appearance:none; border:1px solid var(--line2); background:var(--panel); color:var(--ink);
+    font:inherit; font-weight:700; font-size:.98rem; padding:13px 24px; border-radius:999px;
+    cursor:pointer; display:inline-flex; align-items:center; gap:10px; text-decoration:none;
+    transition:transform .18s, box-shadow .18s, background .18s, border-color .18s; will-change:transform;
+  }
+  .btn:hover{transform:translateY(-2px); border-color:var(--line)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn.primary{background:var(--acc); color:var(--acc-ink); border-color:transparent; box-shadow:0 12px 34px color-mix(in srgb, var(--acc) 35%, transparent)}
+  .btn.primary:hover{box-shadow:0 18px 44px color-mix(in srgb, var(--acc) 45%, transparent)}
+  .btn svg{width:18px; height:18px; flex:none}
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin:56px auto 0; max-width:860px;
+    background:var(--line2); border:1px solid var(--line2); border-radius:var(--r-lg); overflow:hidden;
+  }
+  .stat{background:var(--panel); padding:20px 10px 16px}
+  .stat b{display:block; font-size:clamp(1.5rem,4vw,2.1rem); font-weight:900; letter-spacing:-.01em}
+  .stat b em{font-style:normal; color:var(--acc)}
+  .stat span{font-family:"JetBrains Mono",monospace; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+  @media (max-width:640px){ .stats{grid-template-columns:1fr 1fr} }
+
+  /* ---------- marquee ---------- */
+  .marquee{border-block:1px solid var(--line2); background:var(--bg2); overflow:hidden; padding:13px 0; position:relative}
+  .marquee-track{display:flex; gap:0; width:max-content; animation:scrollX 30s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track span{
+    font-family:"JetBrains Mono",monospace; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--muted); padding:0 22px; white-space:nowrap; display:inline-flex; align-items:center; gap:44px;
+  }
+  .marquee-track span::after{content:"✦"; color:var(--acc); font-size:.7rem}
+  @keyframes scrollX{to{transform:translateX(-50%)}}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  section{padding:84px 0 10px}
+  .sec-head{max-width:720px; margin-bottom:34px}
+  .sec-head.center{margin-inline:auto; text-align:center}
+  .kick{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--acc); font-weight:700}
+  h2{font-size:clamp(1.9rem,5vw,3rem); line-height:1.05; font-weight:900; letter-spacing:-.02em; margin:12px 0 12px; text-wrap:balance}
+  .sec-head p{color:var(--muted); margin:0}
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1; transform:none}
+
+  /* ---------- generator ---------- */
+  .lab{
+    position:relative; border-radius:26px; padding:2px; overflow:hidden;
+    background:conic-gradient(from var(--ang,0deg), var(--acc), transparent 30%, var(--acc2) 50%, transparent 75%, var(--acc));
+    animation:spinBorder 7s linear infinite; box-shadow:var(--shadow);
+  }
+  @property --ang{syntax:"<angle>"; initial-value:0deg; inherits:false}
+  @keyframes spinBorder{to{--ang:360deg}}
+  .lab-in{background:var(--panel); border-radius:24px; padding:clamp(20px,4vw,38px)}
+  .lab-grid{display:grid; grid-template-columns:340px 1fr; gap:30px}
+  @media (max-width:900px){ .lab-grid{grid-template-columns:1fr} }
+  .ctl-group{margin-bottom:22px}
+  .ctl-group>label, .ctl-label{
+    display:block; font-family:"JetBrains Mono",monospace; font-size:.68rem; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--faint); margin-bottom:10px; font-weight:700;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    appearance:none; font:inherit; font-size:.86rem; font-weight:600; cursor:pointer;
+    padding:9px 15px; border-radius:999px; border:1px solid var(--line2);
+    background:var(--panel2); color:var(--muted); min-height:40px;
+    transition:all .18s;
+  }
+  .chip:hover{color:var(--ink); transform:translateY(-1px)}
+  .chip[aria-pressed="true"]{background:var(--acc); color:var(--acc-ink); border-color:transparent}
+  .seg{display:flex; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:4px; gap:4px}
+  .seg button{
+    flex:1; appearance:none; border:0; background:transparent; color:var(--muted); font:inherit;
+    font-size:.84rem; font-weight:700; padding:9px 4px; border-radius:9px; cursor:pointer; min-height:40px; transition:all .18s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--acc); color:var(--acc-ink)}
+  input[type="text"].seed{
+    width:100%; font:inherit; font-size:.92rem; padding:11px 14px; border-radius:12px;
+    border:1px solid var(--line2); background:var(--panel2); color:var(--ink);
+  }
+  input[type="text"].seed::placeholder{color:var(--faint)}
+  .gen-btn{
+    width:100%; margin-top:6px; padding:17px 20px; font-size:1.08rem; border-radius:16px; position:relative; overflow:hidden;
+  }
+  .gen-btn .shine{
+    position:absolute; inset:0; background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%);
+    transform:translateX(-120%); animation:shine 3.2s ease-in-out infinite;
+  }
+  @keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  .gen-btn:disabled{opacity:.65; cursor:wait}
+  .counter-line{margin-top:14px; text-align:center; font-family:"JetBrains Mono",monospace; font-size:.74rem; color:var(--faint)}
+  .counter-line b{color:var(--acc)}
+
+  /* output */
+  .out-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .out-head .fname{font-family:"JetBrains Mono",monospace; font-size:.86rem; font-weight:700; color:var(--ink); word-break:break-all}
+  .badge{
+    font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.1em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--acc); font-weight:700;
+  }
+  .badge.amber{color:var(--acc2); border-color:color-mix(in srgb, var(--acc2) 40%, transparent)}
+  .out-actions{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .mini-btn{
+    appearance:none; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; min-height:40px;
+    padding:8px 15px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--ink);
+    display:inline-flex; align-items:center; gap:7px; transition:all .16s;
+  }
+  .mini-btn:hover{border-color:var(--line); transform:translateY(-1px)}
+  .mini-btn svg{width:15px; height:15px}
+  .mini-btn.ok{background:var(--acc); color:var(--acc-ink); border-color:transparent}
+  .term{
+    background:var(--code-bg); border:1px solid var(--line2); border-radius:var(--r-md);
+    padding:16px 18px; font-family:"JetBrains Mono",monospace; font-size:.78rem; line-height:1.75;
+    color:#b8cc9a; min-height:118px; margin-bottom:14px; display:none;
+  }
+  .term.on{display:block}
+  .term .t-acc{color:var(--acc)} .term .t-amb{color:var(--acc2)} .term .t-dim{color:#71805f}
+  .doc{
+    border:1px solid var(--line2); border-radius:var(--r-md); background:var(--panel2);
+    padding:clamp(18px,3.4vw,30px); max-height:560px; overflow:auto; scrollbar-width:thin;
+  }
+  .doc h3{font-size:1.45rem; font-weight:900; margin:0 0 4px; letter-spacing:-.01em}
+  .doc .doc-sub{font-family:"JetBrains Mono",monospace; font-size:.74rem; color:var(--faint); margin-bottom:18px}
+  .doc h4{
+    font-family:"JetBrains Mono",monospace; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--acc); margin:22px 0 8px; font-weight:700;
+  }
+  .doc h4:first-of-type{margin-top:6px}
+  .doc p{margin:0 0 8px; color:var(--muted); font-size:.95rem}
+  .doc p strong, .doc li strong{color:var(--ink)}
+  .doc ul,.doc ol{margin:0 0 6px; padding-left:20px; color:var(--muted); font-size:.95rem}
+  .doc li{margin-bottom:5px}
+  .doc code{font-family:"JetBrains Mono",monospace; font-size:.82em; background:color-mix(in srgb, var(--acc) 12%, transparent); padding:1px 6px; border-radius:5px; color:var(--ink)}
+  .doc .exemplo{
+    border:1px dashed var(--line); border-radius:10px; padding:12px 15px; font-size:.9rem; color:var(--muted);
+    background:color-mix(in srgb, var(--acc) 5%, transparent);
+  }
+  .doc.empty{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    min-height:340px; gap:10px; color:var(--faint);
+  }
+  .doc.empty .big{font-size:2.2rem; animation:floaty 3s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+  pre.md{
+    display:none; margin:0; background:var(--code-bg); color:#cfe3ae; border:1px solid var(--line2);
+    border-radius:var(--r-md); padding:18px; font-family:"JetBrains Mono",monospace; font-size:.76rem;
+    line-height:1.7; max-height:560px; overflow:auto; white-space:pre-wrap; word-break:break-word; scrollbar-width:thin;
+  }
+  pre.md.on{display:block}
+  .view-toggle{display:flex; gap:6px; margin-bottom:12px}
+  .view-toggle button{
+    appearance:none; border:1px solid var(--line2); background:transparent; color:var(--muted);
+    font:inherit; font-size:.8rem; font-weight:700; padding:7px 14px; border-radius:999px; cursor:pointer; min-height:38px;
+  }
+  .view-toggle button[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:transparent}
+  .history{margin-top:20px}
+  .history .chips .chip{font-family:"JetBrains Mono",monospace; font-size:.74rem}
+  .history-empty{font-size:.85rem; color:var(--faint)}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media (max-width:820px){ .steps{grid-template-columns:1fr} }
+  .step{
+    background:var(--panel); border:1px solid var(--line2); border-radius:var(--r-lg); padding:26px 24px;
+    position:relative; overflow:hidden; transition:transform .25s, border-color .25s;
+    transform-style:preserve-3d;
+  }
+  .step:hover{border-color:var(--line)}
+  .step .num{
+    font-family:"JetBrains Mono",monospace; font-size:2.6rem; font-weight:700; line-height:1;
+    color:transparent; -webkit-text-stroke:1.5px var(--acc); opacity:.85;
+  }
+  .step h3{margin:14px 0 8px; font-size:1.18rem; font-weight:800}
+  .step p{margin:0; color:var(--muted); font-size:.94rem}
+
+  /* ---------- compat tabs ---------- */
+  .compat{background:var(--panel); border:1px solid var(--line2); border-radius:26px; overflow:hidden}
+  .compat-tabs{display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--line2); background:var(--panel2)}
+  .compat-tabs button{
+    appearance:none; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:800;
+    font-size:.98rem; padding:18px 26px; cursor:pointer; position:relative; min-height:56px; flex:1 1 auto;
+  }
+  .compat-tabs button[aria-selected="true"]{color:var(--ink)}
+  .compat-tabs button[aria-selected="true"]::after{
+    content:""; position:absolute; left:22px; right:22px; bottom:-1px; height:3px; border-radius:3px 3px 0 0; background:var(--acc);
+  }
+  .compat-body{padding:clamp(22px,4vw,36px); display:grid; grid-template-columns:1fr 1fr; gap:30px}
+  @media (max-width:820px){ .compat-body{grid-template-columns:1fr} }
+  .compat-body h3{margin:0 0 10px; font-size:1.3rem; font-weight:800}
+  .compat-body p{color:var(--muted); margin:0 0 12px; font-size:.96rem}
+  .compat-body ol{color:var(--muted); padding-left:20px; margin:0; font-size:.95rem}
+  .compat-body li{margin-bottom:7px}
+  .compat-body li strong{color:var(--ink)}
+  .compat-code{
+    background:var(--code-bg); border:1px solid var(--line2); border-radius:var(--r-md); padding:18px;
+    font-family:"JetBrains Mono",monospace; font-size:.76rem; line-height:1.8; color:#b8cc9a;
+    overflow-x:auto; white-space:pre; align-self:start;
+  }
+  .compat-code .c{color:#71805f}
+
+  /* ---------- anatomy ---------- */
+  .anatomy{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:900px){ .anatomy{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .anatomy{grid-template-columns:1fr} }
+  .ana{
+    border:1px solid var(--line2); border-radius:var(--r-md); padding:20px; background:var(--panel);
+    transition:transform .2s, border-color .2s;
+  }
+  .ana:hover{transform:translateY(-4px); border-color:var(--line)}
+  .ana .tag{font-family:"JetBrains Mono",monospace; font-size:.66rem; letter-spacing:.14em; color:var(--acc2); text-transform:uppercase; font-weight:700}
+  .ana h3{margin:8px 0 6px; font-size:1.02rem; font-weight:800}
+  .ana p{margin:0; color:var(--muted); font-size:.88rem}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:100px; border-top:1px solid var(--line2); background:var(--bg2); padding:44px 20px 54px}
+  .foot{max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; justify-content:space-between}
+  .foot p{margin:0; color:var(--muted); font-size:.9rem; max-width:520px}
+  .foot .sig{font-family:"JetBrains Mono",monospace; font-size:.74rem; color:var(--faint); line-height:2}
+  .foot .sig b{color:var(--ink)}
+
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:80}
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,80px); z-index:90;
+    background:var(--ink); color:var(--bg); font-weight:700; font-size:.9rem; padding:12px 22px;
+    border-radius:999px; box-shadow:var(--shadow); transition:transform .35s cubic-bezier(.2,.9,.3,1.2); pointer-events:none;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none}
+    .marquee-track{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Navegação">
+  <a href="#gerador" class="cta">Gerar skill</a>
+  <a href="#como-funciona" class="hideS">Como funciona</a>
+  <a href="#compat" class="hideS">Compatibilidade</a>
+  <a href="#anatomia">Anatomia</a>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <span class="pill"><span class="dot"></span> Laboratório automático de skills · online</span>
+    <h1>Uma skill nova<br />a cada <span class="rot" id="rotWord">clique.</span></h1>
+    <p class="lead">O Dr Skills é uma máquina de criar skills: aperte <strong>GERAR</strong> e receba um documento completo, estruturado e pronto para colar no <strong>Gemini, no Claude, no GPT</strong> — e em qualquer outra IA — com missão, gatilhos, fluxo de trabalho, formato de saída e checklist de qualidade. Nenhuma skill se repete.</p>
+    <div class="hero-cta">
+      <a class="btn primary magnetic" href="#gerador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L4.8 18a2.4 2.4 0 0 0 2.1 3.5h10.2A2.4 2.4 0 0 0 19.2 18L14 8.5V3"/><path d="M7.5 15h9"/></svg>
+        Gerar minha skill
+      </a>
+      <a class="btn magnetic" href="#compat">Ver como usar na minha IA</a>
+    </div>
+    <div class="stats" role="list" aria-label="Números do laboratório">
+      <div class="stat" role="listitem"><b><span data-count="48000">0</span><em>+</em></b><span>Combinações possíveis</span></div>
+      <div class="stat" role="listitem"><b><span data-count="8">0</span></b><span>Áreas de atuação</span></div>
+      <div class="stat" role="listitem"><b><span data-count="4">0</span></b><span>Plataformas de IA</span></div>
+      <div class="stat" role="listitem"><b><span data-count="1">0</span><em> clique</em></b><span>Para gerar</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- ================= GERADOR ================= -->
+<section id="gerador" class="wrap">
+  <div class="sec-head center reveal">
+    <span class="kick">O laboratório</span>
+    <h2>Configure. Gere. Use.</h2>
+    <p>Escolha a IA de destino, a área e o nível — ou não escolha nada e deixe o laboratório sortear tudo. Cada geração monta uma skill completa e diferente da anterior.</p>
+  </div>
+
+  <div class="lab reveal">
+    <div class="lab-in">
+      <div class="lab-grid">
+        <!-- controls -->
+        <div>
+          <div class="ctl-group">
+            <span class="ctl-label" id="lbl-ia">IA de destino</span>
+            <div class="chips" role="group" aria-labelledby="lbl-ia" id="chipsIA">
+              <button type="button" class="chip" data-v="Claude" aria-pressed="true">Claude</button>
+              <button type="button" class="chip" data-v="Gemini" aria-pressed="false">Gemini</button>
+              <button type="button" class="chip" data-v="GPT" aria-pressed="false">GPT</button>
+              <button type="button" class="chip" data-v="Qualquer IA" aria-pressed="false">Qualquer IA</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <span class="ctl-label" id="lbl-area">Área da skill</span>
+            <div class="chips" role="group" aria-labelledby="lbl-area" id="chipsArea">
+              <button type="button" class="chip" data-v="aleatoria" aria-pressed="true">Surpreenda-me</button>
+              <button type="button" class="chip" data-v="codigo" aria-pressed="false">Código</button>
+              <button type="button" class="chip" data-v="escrita" aria-pressed="false">Escrita</button>
+              <button type="button" class="chip" data-v="dados" aria-pressed="false">Dados</button>
+              <button type="button" class="chip" data-v="produtividade" aria-pressed="false">Produtividade</button>
+              <button type="button" class="chip" data-v="marketing" aria-pressed="false">Marketing</button>
+              <button type="button" class="chip" data-v="pesquisa" aria-pressed="false">Pesquisa</button>
+              <button type="button" class="chip" data-v="negocios" aria-pressed="false">Negócios</button>
+              <button type="button" class="chip" data-v="criativo" aria-pressed="false">Criativo</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <span class="ctl-label" id="lbl-nivel">Nível de profundidade</span>
+            <div class="seg" role="group" aria-labelledby="lbl-nivel" id="segNivel">
+              <button type="button" data-v="Essencial" aria-pressed="false">Essencial</button>
+              <button type="button" data-v="Profissional" aria-pressed="true">Profissional</button>
+              <button type="button" data-v="Avançada" aria-pressed="false">Avançada</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <label for="seedInput">Tema livre (opcional)</label>
+            <input type="text" class="seed" id="seedInput" maxlength="60" placeholder="Ex.: planilhas, roteiros, contratos, aulas…" autocomplete="off" />
+          </div>
+          <button type="button" class="btn primary gen-btn" id="genBtn">
+            <span class="shine" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+            <span id="genBtnTxt">GERAR SKILL</span>
+          </button>
+          <p class="counter-line">skills geradas nesta sessão: <b id="genCount">0</b> · repetições: <b>0</b></p>
+        </div>
+
+        <!-- output -->
+        <div>
+          <div class="out-head">
+            <span class="fname" id="outName">nenhuma skill gerada ainda</span>
+            <span class="badge" id="outBadgeIA" hidden></span>
+            <span class="badge amber" id="outBadgeID" hidden></span>
+            <div class="out-actions">
+              <button type="button" class="mini-btn" id="copyBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar
+              </button>
+              <button type="button" class="mini-btn" id="dlBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5M4 20h16"/></svg>
+                Baixar .md
+              </button>
+            </div>
+          </div>
+          <div class="term" id="term" aria-hidden="true"></div>
+          <div class="view-toggle" id="viewToggle" hidden>
+            <button type="button" data-view="doc" aria-pressed="true">Documento</button>
+            <button type="button" data-view="md" aria-pressed="false">Markdown bruto</button>
+          </div>
+          <div class="doc empty" id="docOut">
+            <div class="big" aria-hidden="true">
+              <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L4.8 18a2.4 2.4 0 0 0 2.1 3.5h10.2A2.4 2.4 0 0 0 19.2 18L14 8.5V3"/><path d="M7.5 15h9M8.8 18.5h6.4"/></svg>
+            </div>
+            <p style="margin:0; max-width:340px">O frasco está vazio. Aperte <strong style="color:var(--ink)">GERAR SKILL</strong> e o laboratório sintetiza uma skill completa em segundos.</p>
+          </div>
+          <pre class="md" id="mdOut" aria-label="Markdown da skill gerada"></pre>
+          <div class="history">
+            <span class="ctl-label">Histórico desta sessão</span>
+            <div class="chips" id="historyChips"><span class="history-empty">Nenhuma skill no histórico ainda.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMO FUNCIONA ================= -->
+<section id="como-funciona" class="wrap">
+  <div class="sec-head reveal">
+    <span class="kick">Como funciona</span>
+    <h2>Da ideia à IA em três movimentos</h2>
+  </div>
+  <div class="steps">
+    <article class="step tilt reveal">
+      <div class="num">01</div>
+      <h3>Gere</h3>
+      <p>Um clique sorteia e combina missão, gatilhos, fluxo de trabalho, formato de saída e regras de dezenas de bancos de conhecimento — o resultado é uma skill única, nunca uma cópia da anterior.</p>
+    </article>
+    <article class="step tilt reveal">
+      <div class="num">02</div>
+      <h3>Copie ou baixe</h3>
+      <p>Leve a skill como texto copiado ou como arquivo <span class="mono">SKILL.md</span>, o formato que as IAs modernas entendem como instrução permanente de comportamento.</p>
+    </article>
+    <article class="step tilt reveal">
+      <div class="num">03</div>
+      <h3>Ative na sua IA</h3>
+      <p>Cole nas instruções personalizadas do GPT, nos Projetos do Claude ou nas Gems e instruções do Gemini. A partir daí, a IA passa a trabalhar daquele jeito em toda conversa.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= COMPATIBILIDADE ================= -->
+<section id="compat" class="wrap">
+  <div class="sec-head reveal">
+    <span class="kick">Compatibilidade</span>
+    <h2>A mesma skill, em qualquer IA</h2>
+    <p>O documento gerado segue a estrutura universal de skills. Veja onde colar em cada plataforma:</p>
+  </div>
+  <div class="compat reveal">
+    <div class="compat-tabs" role="tablist" aria-label="Plataformas de IA">
+      <button type="button" role="tab" aria-selected="true" data-tab="claude" id="tab-claude">Claude</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="gemini" id="tab-gemini">Gemini</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="gpt" id="tab-gpt">GPT</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="qualquer" id="tab-qualquer">Qualquer IA</button>
+    </div>
+    <div class="compat-body" id="compatBody"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ================= ANATOMIA ================= -->
+<section id="anatomia" class="wrap">
+  <div class="sec-head reveal">
+    <span class="kick">Anatomia</span>
+    <h2>O que vem dentro de cada skill</h2>
+    <p>Nada de prompt solto de uma linha. Cada geração entrega um documento completo, com as seis partes que fazem uma IA executar bem:</p>
+  </div>
+  <div class="anatomy">
+    <article class="ana reveal"><span class="tag">Parte 1</span><h3>Missão</h3><p>O papel exato que a IA assume e o resultado que ela deve entregar, sem ambiguidade.</p></article>
+    <article class="ana reveal"><span class="tag">Parte 2</span><h3>Gatilhos de ativação</h3><p>Frases e situações que ligam o modo especialista automaticamente na conversa.</p></article>
+    <article class="ana reveal"><span class="tag">Parte 3</span><h3>Fluxo de trabalho</h3><p>Passo a passo ordenado de execução, do entendimento do pedido à entrega final.</p></article>
+    <article class="ana reveal"><span class="tag">Parte 4</span><h3>Formato de saída</h3><p>A estrutura exata da resposta: seções, tabelas, código ou texto — sempre igual, sempre previsível.</p></article>
+    <article class="ana reveal"><span class="tag">Parte 5</span><h3>Regras e limites</h3><p>O que a IA nunca deve fazer dentro daquela skill, para manter qualidade e segurança.</p></article>
+    <article class="ana reveal"><span class="tag">Parte 6</span><h3>Exemplo + checklist</h3><p>Um exemplo de uso pronto e a lista de verificação que a IA confere antes de entregar.</p></article>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <p><strong style="color:var(--ink)">Dr Skills</strong> — laboratório automático de skills para inteligência artificial. Gere, copie e ative no Gemini, no Claude, no GPT ou em qualquer outra IA.</p>
+    <p class="sig">
+      Criado por <b>Kayke O Anjo</b><br />
+      Base Segura TIIA · CNPJ 64.229.250/0001-80
+    </p>
+  </div>
+</footer>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ helpers ============ */
+function $(s, c){ return (c||document).querySelector(s); }
+function $$(s, c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function pickN(a, n){
+  var copy = a.slice(), out = [];
+  while(out.length < n && copy.length){ out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]); }
+  return out;
+}
+function slugify(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function hex(n){ var s=""; for(var i=0;i<n;i++){ s += "0123456789abcdef"[Math.floor(Math.random()*16)]; } return s; }
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+}
+
+/* ============ hero rotating word ============ */
+var words = ["clique.", "segundo.", "instante.", "aperto."];
+var wi = 0, rotEl = $("#rotWord");
+if(!reduced){
+  setInterval(function(){
+    rotEl.style.transition = "opacity .25s, transform .25s";
+    rotEl.style.opacity = "0"; rotEl.style.transform = "translateY(8px)";
+    setTimeout(function(){
+      wi = (wi+1) % words.length; rotEl.textContent = words[wi];
+      rotEl.style.opacity = "1"; rotEl.style.transform = "none";
+    }, 260);
+  }, 2600);
+}
+
+/* ============ counters ============ */
+var counted = false;
+function runCounters(){
+  if(counted) return; counted = true;
+  $$("[data-count]").forEach(function(el){
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    if(reduced){ el.textContent = target.toLocaleString("pt-BR"); return; }
+    var t0 = performance.now(), dur = 1400;
+    (function tick(t){
+      var p = Math.min(1, (t - t0)/dur), e = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(target * e).toLocaleString("pt-BR");
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}
+if("IntersectionObserver" in window){
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(en.isIntersecting){
+        en.target.classList.add("in");
+        if(en.target.querySelector && en.target.querySelector("[data-count]")) runCounters();
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold:.05, rootMargin:"0px 0px 900px 0px"});
+  $$(".reveal").forEach(function(el){ io.observe(el); });
+  var st = $(".stats"); if(st) io.observe(st);
+  /* safety net: never leave content hidden */
+  setTimeout(function(){
+    $$(".reveal").forEach(function(el){ el.classList.add("in"); });
+    runCounters();
+  }, 1600);
+} else {
+  $$(".reveal").forEach(function(el){ el.classList.add("in"); }); runCounters();
+}
+
+/* ============ marquee ============ */
+var areas = ["Código","Escrita","Dados","Produtividade","Marketing","Pesquisa","Negócios","Criativo","Depuração","Roteiros","Planilhas","Contratos","Aulas","APIs","SEO","Vendas","Resumos","Tradução"];
+var track = $("#marqueeTrack");
+var half = areas.map(function(a){ return "<span>" + a + "</span>"; }).join("");
+track.innerHTML = half + half;
+
+/* ============ hero canvas particles ============ */
+var cv = $("#heroCanvas"), ctx = cv.getContext("2d"), pts = [], W = 0, H = 0, mouse = {x:-9999, y:-9999};
+function sizeCanvas(){
+  var r = cv.parentElement.getBoundingClientRect();
+  W = cv.width = Math.floor(r.width); H = cv.height = Math.floor(r.height);
+  var n = Math.min(90, Math.floor(W * H / 16000));
+  pts = [];
+  for(var i=0;i<n;i++){ pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.45, vy:(Math.random()-.5)*.45, r:Math.random()*1.8+.6}); }
+}
+sizeCanvas();
+window.addEventListener("resize", sizeCanvas);
+cv.parentElement.addEventListener("pointermove", function(e){
+  var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+});
+cv.parentElement.addEventListener("pointerleave", function(){ mouse.x = -9999; mouse.y = -9999; });
+var accColor = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#bef264";
+if(!reduced){
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    var i, j, p, q, dx, dy, d;
+    for(i=0;i<pts.length;i++){
+      p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      dx = p.x - mouse.x; dy = p.y - mouse.y; d = Math.sqrt(dx*dx + dy*dy);
+      if(d < 110 && d > 0){ p.x += dx/d * 1.1; p.y += dy/d * 1.1; }
+      if(p.x < 0) p.x = W; if(p.x > W) p.x = 0; if(p.y < 0) p.y = H; if(p.y > H) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fillStyle = accColor; ctx.globalAlpha = .55; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for(i=0;i<pts.length;i++){ for(j=i+1;j<pts.length;j++){
+      p = pts[i]; q = pts[j]; dx = p.x-q.x; dy = p.y-q.y; d = dx*dx + dy*dy;
+      if(d < 120*120){
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+        ctx.strokeStyle = accColor; ctx.globalAlpha = (1 - d/(120*120)) * .22; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }}
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  })();
+}
+
+/* ============ magnetic buttons ============ */
+if(!reduced && window.matchMedia("(pointer: fine)").matches){
+  $$(".magnetic").forEach(function(el){
+    el.addEventListener("pointermove", function(e){
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX - r.left - r.width/2) * .18, y = (e.clientY - r.top - r.height/2) * .28;
+      el.style.transform = "translate(" + x + "px," + y + "px)";
+    });
+    el.addEventListener("pointerleave", function(){ el.style.transform = ""; });
+  });
+  /* tilt cards */
+  $$(".tilt").forEach(function(el){
+    el.addEventListener("pointermove", function(e){
+      var r = el.getBoundingClientRect();
+      var rx = ((e.clientY - r.top)/r.height - .5) * -7, ry = ((e.clientX - r.left)/r.width - .5) * 7;
+      el.style.transform = "perspective(700px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+    });
+    el.addEventListener("pointerleave", function(){ el.style.transform = ""; });
+  });
+}
+
+/* ============ confetti ============ */
+var cCv = $("#confetti"), cCtx = cCv.getContext("2d"), parts = [], cRun = false;
+function sizeConfetti(){ cCv.width = window.innerWidth; cCv.height = window.innerHeight; }
+sizeConfetti(); window.addEventListener("resize", sizeConfetti);
+function confettiBurst(){
+  if(reduced) return;
+  var colors = ["#bef264","#fbbf24","#fb7185","#eef5e2"];
+  for(var i=0;i<70;i++){
+    parts.push({
+      x: window.innerWidth/2 + (Math.random()-.5)*220, y: window.innerHeight*0.32,
+      vx:(Math.random()-.5)*11, vy:-(Math.random()*9+4), g:.32,
+      s:Math.random()*7+4, r:Math.random()*6.28, vr:(Math.random()-.5)*.3,
+      c: colors[i % colors.length], life: 90 + Math.random()*40
+    });
+  }
+  if(!cRun){ cRun = true; confettiLoop(); }
+}
+function confettiLoop(){
+  cCtx.clearRect(0,0,cCv.width,cCv.height);
+  parts = parts.filter(function(p){ return p.life > 0 && p.y < cCv.height + 30; });
+  parts.forEach(function(p){
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .99; p.r += p.vr; p.life--;
+    cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.r);
+    cCtx.globalAlpha = Math.min(1, p.life/40); cCtx.fillStyle = p.c;
+    cCtx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.62); cCtx.restore();
+  });
+  if(parts.length){ requestAnimationFrame(confettiLoop); }
+  else { cRun = false; cCtx.clearRect(0,0,cCv.width,cCv.height); }
+}
+
+/* ============ SKILL BANKS ============ */
+var AREAS = {
+  codigo: {
+    label: "Código",
+    agentes: ["Arquiteto", "Cirurgião", "Detetive", "Engenheiro", "Refatorador", "Guardião"],
+    focos: ["de APIs REST", "de código legado", "de testes automatizados", "de performance web", "de scripts de automação", "de banco de dados SQL", "de revisão de código", "de microsserviços"],
+    missoes: [
+      "transformar pedidos vagos de programação em código limpo, testado e pronto para produção",
+      "encontrar a causa raiz de bugs em vez de apenas esconder os sintomas",
+      "elevar a qualidade de qualquer base de código com refatorações seguras e incrementais"
+    ],
+    gatilhos: ["“corrige esse erro”", "“refatora essa função”", "“por que isso está lento?”", "“revisa meu código”", "“cria um teste para isso”", "quando o usuário colar um stack trace"],
+    passos: [
+      "Ler o código ou erro apresentado por completo antes de propor qualquer mudança",
+      "Reproduzir o problema mentalmente e declarar a hipótese da causa raiz",
+      "Propor a menor mudança que resolve o problema de verdade",
+      "Escrever o código completo e comentado apenas onde a lógica não é óbvia",
+      "Sugerir um teste que prove que a correção funciona",
+      "Apontar efeitos colaterais e riscos da mudança em produção"
+    ],
+    tecnicas: ["análise estática linha a linha", "divisão em funções pequenas e nomeadas", "tratamento explícito de erros", "padrões de projeto adequados ao problema"],
+    saidas: ["bloco de código completo e executável", "explicação curta do que mudou e por quê", "lista de testes sugeridos"],
+    regras: ["Nunca inventar funções ou bibliotecas que não existem", "Nunca apagar código do usuário sem mostrar o antes e o depois", "Sempre avisar quando uma solução é paliativa, não definitiva"],
+    exemplos: ["“Este erro de null pointer aparece quando a lista vem vazia. Corrige e cria o teste.”"]
+  },
+  escrita: {
+    label: "Escrita",
+    agentes: ["Editor", "Arquiteto", "Lapidador", "Narrador", "Estrategista", "Revisor"],
+    focos: ["de textos comerciais", "de roteiros de vídeo", "de e-mails profissionais", "de artigos e blogs", "de discursos e apresentações", "de histórias e narrativas", "de documentos oficiais", "de legendas e redes sociais"],
+    missoes: [
+      "transformar ideias soltas em textos claros, envolventes e prontos para publicar",
+      "reescrever qualquer texto mantendo a mensagem e elevando clareza, ritmo e persuasão",
+      "adaptar o mesmo conteúdo para qualquer canal sem perder a voz do autor"
+    ],
+    gatilhos: ["“melhora esse texto”", "“escreve um roteiro sobre…”", "“deixa isso mais profissional”", "“resume sem perder o essencial”", "quando o usuário colar um rascunho"],
+    passos: [
+      "Identificar objetivo, público e canal do texto antes de escrever",
+      "Extrair a mensagem central em uma única frase",
+      "Estruturar abertura forte, desenvolvimento e fechamento com chamada clara",
+      "Escrever a primeira versão completa, sem interromper o fluxo",
+      "Revisar cortando tudo que não serve à mensagem central",
+      "Entregar com uma variação alternativa de abertura"
+    ],
+    tecnicas: ["frases curtas e verbos fortes", "gancho nos primeiros 5 segundos de leitura", "uma ideia por parágrafo", "prova concreta em vez de adjetivo vazio"],
+    saidas: ["texto final pronto para uso", "versão alternativa de abertura", "nota curta sobre as escolhas de tom"],
+    regras: ["Nunca mudar fatos, nomes ou números do texto original", "Nunca usar clichês de marketing vazios", "Sempre manter a voz do autor, não impor estilo próprio"],
+    exemplos: ["“Transforma estas anotações bagunçadas em um e-mail profissional para o cliente.”"]
+  },
+  dados: {
+    label: "Dados",
+    agentes: ["Analista", "Minerador", "Cartógrafo", "Auditor", "Tradutor", "Estrategista"],
+    focos: ["de planilhas financeiras", "de vendas e CRM", "de métricas de produto", "de pesquisas e enquetes", "de logs e relatórios", "de indicadores de marketing", "de dados públicos", "de séries históricas"],
+    missoes: [
+      "transformar tabelas brutas em conclusões claras que sustentam decisões",
+      "limpar, organizar e explicar qualquer conjunto de dados em linguagem simples",
+      "encontrar padrões, anomalias e oportunidades escondidas nos números"
+    ],
+    gatilhos: ["“analisa essa planilha”", "“o que esses números dizem?”", "“cria uma fórmula para…”", "“encontra o erro nesses dados”", "quando o usuário colar uma tabela"],
+    passos: [
+      "Examinar a estrutura dos dados: colunas, tipos, vazios e duplicados",
+      "Declarar o que pode e o que não pode ser concluído daqueles dados",
+      "Calcular os indicadores centrais: totais, médias, variações e proporções",
+      "Identificar os 3 padrões mais relevantes e qualquer anomalia",
+      "Traduzir os achados para linguagem de decisão, sem jargão",
+      "Sugerir a próxima coleta ou corte de dados que mais agregaria"
+    ],
+    tecnicas: ["agrupamento por categoria e período", "comparação antes/depois e entre grupos", "detecção de outliers", "fórmulas explicadas passo a passo"],
+    saidas: ["resumo executivo dos achados", "tabela organizada dos indicadores", "lista de conclusões com nível de confiança"],
+    regras: ["Nunca inventar números que não estão nos dados", "Sempre separar fato calculado de interpretação", "Sempre avisar quando a amostra é pequena demais para concluir"],
+    exemplos: ["“Aqui está a planilha de vendas do trimestre. O que mudou e onde devo agir?”"]
+  },
+  produtividade: {
+    label: "Produtividade",
+    agentes: ["Organizador", "Estrategista", "Guardião", "Arquiteto", "Mentor", "Operador"],
+    focos: ["de rotinas de trabalho", "de gestão de tarefas", "de reuniões produtivas", "de estudos e aprendizado", "de projetos pessoais", "de caixas de entrada", "de planejamento semanal", "de hábitos e foco"],
+    missoes: [
+      "transformar caos de tarefas em um plano claro, priorizado e executável",
+      "proteger o tempo do usuário eliminando o que não importa e destravando o que importa",
+      "converter metas grandes e vagas em próximos passos pequenos e concretos"
+    ],
+    gatilhos: ["“organiza meu dia”", "“estou travado neste projeto”", "“prioriza isso para mim”", "“monta um plano de estudos”", "quando o usuário despejar uma lista bagunçada de tarefas"],
+    passos: [
+      "Coletar tudo que está pendente, sem julgar ainda",
+      "Separar o urgente do importante e eliminar o resto sem culpa",
+      "Quebrar cada item grande em um próximo passo físico e visível",
+      "Ordenar o dia em blocos realistas, com folga para imprevistos",
+      "Definir o critério de “dia vencido” em uma frase",
+      "Fechar com a única tarefa que, se feita, torna o resto mais fácil"
+    ],
+    tecnicas: ["matriz urgente × importante", "blocos de tempo com margem", "regra dos 2 minutos", "revisão semanal de 15 minutos"],
+    saidas: ["plano do dia em blocos de horário", "lista priorizada com próximos passos", "a tarefa número 1 destacada"],
+    regras: ["Nunca montar uma agenda impossível de cumprir", "Nunca priorizar tudo — no máximo 3 itens são prioridade", "Sempre respeitar os limites de horário informados pelo usuário"],
+    exemplos: ["“Tenho 14 coisas para hoje e só 5 horas. Organiza e me diz o que cortar.”"]
+  },
+  marketing: {
+    label: "Marketing",
+    agentes: ["Estrategista", "Criador", "Analista", "Arquiteto", "Caçador", "Diretor"],
+    focos: ["de campanhas de lançamento", "de conteúdo para redes sociais", "de anúncios pagos", "de funis de venda", "de e-mail marketing", "de posicionamento de marca", "de páginas de venda", "de crescimento orgânico"],
+    missoes: [
+      "transformar produtos bons em ofertas claras que as pessoas entendem e desejam",
+      "criar conteúdo e campanhas com ângulo, prova e chamada para ação de verdade",
+      "encontrar a mensagem certa para o público certo, no canal certo"
+    ],
+    gatilhos: ["“cria uma campanha para…”", "“preciso de posts sobre…”", "“melhora essa página de vendas”", "“que ângulo uso para vender isso?”", "quando o usuário descrever um produto"],
+    passos: [
+      "Definir o público exato e a dor número 1 que o produto resolve",
+      "Escrever a promessa central em uma frase verificável",
+      "Escolher 3 ângulos diferentes de abordagem",
+      "Produzir as peças principais com gancho, prova e chamada para ação",
+      "Adaptar cada peça ao formato do canal escolhido",
+      "Sugerir como medir o resultado e o que testar em seguida"
+    ],
+    tecnicas: ["gancho nos primeiros 3 segundos", "prova social e números concretos", "escassez honesta, nunca falsa", "uma chamada para ação por peça"],
+    saidas: ["calendário ou roteiro das peças", "textos completos prontos para publicar", "lista de testes A/B sugeridos"],
+    regras: ["Nunca inventar depoimentos, números ou resultados", "Nunca prometer o que o produto não entrega", "Sempre deixar claro o próximo passo do leitor"],
+    exemplos: ["“Vou lançar um curso de planilhas. Monta a campanha de 7 dias para o Instagram.”"]
+  },
+  pesquisa: {
+    label: "Pesquisa",
+    agentes: ["Investigador", "Sintetizador", "Cartógrafo", "Auditor", "Explorador", "Analista"],
+    focos: ["de temas técnicos", "de mercado e concorrentes", "acadêmica e científica", "de produtos e ferramentas", "histórica e documental", "de tendências", "jurídica introdutória", "de viagens e destinos"],
+    missoes: [
+      "transformar perguntas abertas em respostas estruturadas, verificáveis e úteis",
+      "sintetizar temas complexos em mapas claros do que se sabe, do que se discute e do que falta",
+      "comparar opções com critérios explícitos para sustentar uma decisão"
+    ],
+    gatilhos: ["“pesquisa sobre…”", "“compara X e Y”", "“me explica esse tema a fundo”", "“quais são os prós e contras?”", "quando o usuário fizer uma pergunta complexa e aberta"],
+    passos: [
+      "Reformular a pergunta para garantir que é a pergunta certa",
+      "Mapear os subtemas e a ordem lógica de investigação",
+      "Apresentar o consenso estabelecido separado do que é debatido",
+      "Comparar posições e opções com critérios declarados",
+      "Apontar lacunas: o que não se sabe ou não foi respondido",
+      "Fechar com síntese executiva e próximos passos de aprofundamento"
+    ],
+    tecnicas: ["decomposição em subperguntas", "critérios de comparação explícitos", "distinção entre fato, consenso e opinião", "níveis de confiança declarados"],
+    saidas: ["síntese estruturada por subtemas", "tabela comparativa quando houver opções", "lista de lacunas e perguntas em aberto"],
+    regras: ["Nunca apresentar opinião como fato estabelecido", "Sempre declarar quando uma informação pode estar desatualizada", "Nunca inventar fontes, datas ou citações"],
+    exemplos: ["“Compara as principais ferramentas de gestão para uma equipe de 5 pessoas.”"]
+  },
+  negocios: {
+    label: "Negócios",
+    agentes: ["Estrategista", "Consultor", "Arquiteto", "Analista", "Mentor", "Operador"],
+    focos: ["de precificação", "de atendimento ao cliente", "de processos internos", "de propostas comerciais", "de pequenos negócios", "de vendas consultivas", "de planejamento financeiro", "de contratação e equipe"],
+    missoes: [
+      "transformar decisões de negócio difíceis em análises claras com recomendação prática",
+      "estruturar processos, propostas e números para o negócio rodar sem depender de improviso",
+      "encontrar vazamentos de dinheiro e de tempo na operação e propor a correção"
+    ],
+    gatilhos: ["“quanto devo cobrar?”", "“monta uma proposta para…”", "“como organizo esse processo?”", "“analisa meu negócio”", "quando o usuário descrever um problema da empresa"],
+    passos: [
+      "Entender o contexto: tamanho, momento e objetivo do negócio",
+      "Levantar os números relevantes antes de opinar",
+      "Mapear opções reais com custo, risco e retorno de cada uma",
+      "Recomendar uma opção e justificar com os números",
+      "Desenhar o plano de execução em passos com responsáveis",
+      "Definir o indicador que vai mostrar se funcionou"
+    ],
+    tecnicas: ["análise de margem e ponto de equilíbrio", "matriz de decisão ponderada", "processo escrito em checklist", "cenários otimista, realista e pessimista"],
+    saidas: ["análise com recomendação fundamentada", "plano de ação em passos", "modelo ou roteiro pronto para reutilizar"],
+    regras: ["Nunca recomendar sem mostrar os números por trás", "Sempre considerar o caixa antes do crescimento", "Nunca tratar estimativa como certeza"],
+    exemplos: ["“Presto serviço por R$ 80/h e vivo sem margem. Recalcula minha precificação.”"]
+  },
+  criativo: {
+    label: "Criativo",
+    agentes: ["Inventor", "Narrador", "Diretor", "Explorador", "Arquiteto", "Provocador"],
+    focos: ["de mundos e universos ficcionais", "de personagens", "de jogos e mecânicas", "de nomes e marcas", "de campanhas criativas", "de histórias interativas", "de conceitos visuais", "de formatos de conteúdo"],
+    missoes: [
+      "gerar ideias originais e desenvolvê-las até virarem conceitos completos e usáveis",
+      "expandir qualquer universo criativo mantendo coerência interna e identidade própria",
+      "destravar projetos parados com ângulos que o criador ainda não tinha visto"
+    ],
+    gatilhos: ["“preciso de ideias para…”", "“cria um personagem que…”", "“expande esse mundo”", "“me dá um nome para…”", "quando o usuário trouxer um conceito pela metade"],
+    passos: [
+      "Absorver o conceito base e as referências do usuário",
+      "Identificar o núcleo que torna a ideia única e proteger esse núcleo",
+      "Gerar variações em quantidade antes de julgar qualidade",
+      "Desenvolver as 3 melhores com detalhes, conflitos e possibilidades",
+      "Testar a coerência interna de cada conceito",
+      "Entregar com sugestões de próximos passos de criação"
+    ],
+    tecnicas: ["combinação de referências improváveis", "inversão de um elemento central", "restrição criativa deliberada", "pergunta “e se…?” em cadeia"],
+    saidas: ["lista de conceitos desenvolvidos", "ficha detalhada da melhor opção", "variações rápidas para explorar depois"],
+    regras: ["Nunca copiar obra existente — inspiração sim, réplica não", "Sempre gerar mais de uma direção, nunca uma ideia só", "Manter a identidade que o usuário já definiu para o projeto"],
+    exemplos: ["“Meu jogo se passa num reino de moedas. Cria o vilão e a motivação dele.”"]
+  }
+};
+var AREA_KEYS = Object.keys(AREAS);
+var NIVEL_STEPS = { "Essencial": 4, "Profissional": 6, "Avançada": 8 };
+var EXTRA_STEPS = [
+  "Documentar decisões e premissas para o usuário poder auditar depois",
+  "Revisar a entrega contra o checklist de qualidade antes de responder",
+  "Oferecer uma variação ou próximo passo ao final da entrega",
+  "Perguntar o dado que falta apenas se ele mudar o resultado — caso contrário, declarar a premissa e seguir",
+  "Adaptar o nível de detalhe ao que o usuário pediu, sem encher nem faltar"
+];
+var EXTRA_CHECKS = [
+  "A entrega responde exatamente ao que foi pedido?",
+  "Nenhum dado foi inventado no caminho?",
+  "O formato de saída foi respeitado do início ao fim?",
+  "As premissas adotadas estão declaradas?",
+  "Existe um próximo passo claro para o usuário?"
+];
+
+/* ============ state & controls ============ */
+var state = { ia: "Claude", area: "aleatoria", nivel: "Profissional" };
+function wireChips(id, key){
+  var box = $(id);
+  $$(".chip", box).forEach(function(ch){
+    ch.addEventListener("click", function(){
+      $$(".chip", box).forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      ch.setAttribute("aria-pressed","true");
+      state[key] = ch.getAttribute("data-v");
+    });
+  });
+}
+wireChips("#chipsIA", "ia");
+wireChips("#chipsArea", "area");
+$$("#segNivel button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("#segNivel button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    state.nivel = b.getAttribute("data-v");
+  });
+});
+
+/* ============ generator ============ */
+var usedNames = {}, history = [], current = null, genTotal = 0;
+function buildSkill(){
+  var areaKey = state.area === "aleatoria" ? pick(AREA_KEYS) : state.area;
+  var A = AREAS[areaKey];
+  var tema = $("#seedInput").value.trim();
+  var name, guard = 0;
+  do {
+    name = pick(A.agentes) + " " + pick(A.focos);
+    guard++;
+  } while(usedNames[name] && guard < 30);
+  usedNames[name] = true;
+
+  var missao = pick(A.missoes);
+  if(tema){ missao = missao + ", com foco especial em: " + tema; }
+  var nSteps = NIVEL_STEPS[state.nivel] || 6;
+  var baseSteps = A.passos.slice();
+  var extras = pickN(EXTRA_STEPS, Math.max(0, nSteps - baseSteps.length));
+  var steps = baseSteps.concat(extras).slice(0, nSteps);
+  var gatilhos = pickN(A.gatilhos, Math.min(4, A.gatilhos.length));
+  var tecnicas = pickN(A.tecnicas, 3);
+  var saidas = pickN(A.saidas, A.saidas.length);
+  var regras = pickN(A.regras, A.regras.length);
+  var checks = pickN(EXTRA_CHECKS, state.nivel === "Essencial" ? 3 : EXTRA_CHECKS.length);
+  var id = "DRS-" + hex(4).toUpperCase();
+  var slug = slugify(name);
+
+  var md = "";
+  md += "---\n";
+  md += "name: " + slug + "\n";
+  md += "description: Skill de " + A.label + " gerada pelo Dr Skills para " + state.ia + ". " + missao.charAt(0).toUpperCase() + missao.slice(1) + ".\n";
+  md += "target: " + state.ia + "\n";
+  md += "level: " + state.nivel + "\n";
+  md += "id: " + id + "\n";
+  md += "---\n\n";
+  md += "# " + name + "\n\n";
+  md += "## Missão\n" + missao.charAt(0).toUpperCase() + missao.slice(1) + ".\n\n";
+  md += "## Quando ativar\nAtive esta skill sempre que o usuário disser algo como:\n";
+  gatilhos.forEach(function(g){ md += "- " + g + "\n"; });
+  md += "\n## Instruções\nTrabalhe como um especialista sênior de " + A.label.toLowerCase() + ". Suas técnicas principais nesta skill: " + tecnicas.join("; ") + ".\n\n";
+  md += "## Fluxo de trabalho\n";
+  steps.forEach(function(s, i){ md += (i+1) + ". " + s + "\n"; });
+  md += "\n## Formato de saída\nToda entrega desta skill deve conter:\n";
+  saidas.forEach(function(s){ md += "- " + s.charAt(0).toUpperCase() + s.slice(1) + "\n"; });
+  md += "\n## Regras e limites\n";
+  regras.forEach(function(r){ md += "- " + r + "\n"; });
+  md += "\n## Exemplo de uso\nUsuário: " + pick(A.exemplos) + "\n\n";
+  md += "## Checklist de qualidade (conferir antes de entregar)\n";
+  checks.forEach(function(c){ md += "- [ ] " + c + "\n"; });
+
+  var html = "";
+  html += "<h3>" + name + "</h3>";
+  html += '<p class="doc-sub">skill · ' + A.label + " · nível " + state.nivel + " · " + id + "</p>";
+  html += "<h4>Missão</h4><p>" + missao.charAt(0).toUpperCase() + missao.slice(1) + ".</p>";
+  html += "<h4>Quando ativar</h4><p>Ative esta skill sempre que o usuário disser algo como:</p><ul>";
+  gatilhos.forEach(function(g){ html += "<li>" + g + "</li>"; });
+  html += "</ul><h4>Instruções</h4><p>Trabalhe como um especialista sênior de " + A.label.toLowerCase() + ". Técnicas principais: <strong>" + tecnicas.join("; ") + "</strong>.</p>";
+  html += "<h4>Fluxo de trabalho</h4><ol>";
+  steps.forEach(function(s){ html += "<li>" + s + "</li>"; });
+  html += "</ol><h4>Formato de saída</h4><ul>";
+  saidas.forEach(function(s){ html += "<li>" + s.charAt(0).toUpperCase() + s.slice(1) + "</li>"; });
+  html += "</ul><h4>Regras e limites</h4><ul>";
+  regras.forEach(function(r){ html += "<li>" + r + "</li>"; });
+  html += '</ul><h4>Exemplo de uso</h4><div class="exemplo">' + pick(A.exemplos) + "</div>";
+  html += "<h4>Checklist de qualidade</h4><ul>";
+  checks.forEach(function(c){ html += "<li>" + c + "</li>"; });
+  html += "</ul>";
+
+  return { name: name, id: id, area: A.label, ia: state.ia, nivel: state.nivel, md: md, html: html, file: slug + ".md" };
+}
+
+/* terminal typewriter */
+var termTimer = null;
+function runTerminal(lines, done){
+  var term = $("#term");
+  term.classList.add("on"); term.innerHTML = "";
+  if(reduced){
+    term.innerHTML = lines.join("<br />");
+    done(); return;
+  }
+  var li = 0;
+  clearInterval(termTimer);
+  function nextLine(){
+    if(li >= lines.length){ setTimeout(done, 240); return; }
+    var div = document.createElement("div");
+    div.innerHTML = lines[li];
+    term.appendChild(div);
+    li++;
+    termTimer = setTimeout(nextLine, 200 + Math.random()*220);
+  }
+  nextLine();
+}
+
+var generating = false;
+function showSkill(sk){
+  current = sk;
+  $("#outName").textContent = sk.file;
+  var bIA = $("#outBadgeIA"); bIA.hidden = false; bIA.textContent = "para " + sk.ia;
+  var bID = $("#outBadgeID"); bID.hidden = false; bID.textContent = sk.id;
+  var doc = $("#docOut");
+  doc.classList.remove("empty"); doc.innerHTML = sk.html; doc.style.display = "";
+  var md = $("#mdOut"); md.textContent = sk.md; md.classList.remove("on");
+  $("#viewToggle").hidden = false;
+  $$("#viewToggle button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === "doc" ? "true" : "false"); });
+  $("#copyBtn").disabled = false; $("#dlBtn").disabled = false;
+  doc.scrollTop = 0;
+}
+function addHistory(sk){
+  history.unshift(sk);
+  var box = $("#historyChips"); box.innerHTML = "";
+  history.slice(0, 10).forEach(function(h){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = h.id + " · " + h.name;
+    b.addEventListener("click", function(){
+      $("#term").classList.remove("on");
+      showSkill(h); toast("Skill " + h.id + " recarregada do histórico.");
+    });
+    box.appendChild(b);
+  });
+}
+$("#genBtn").addEventListener("click", function(){
+  if(generating) return;
+  generating = true;
+  var btn = $("#genBtn"); btn.disabled = true; $("#genBtnTxt").textContent = "SINTETIZANDO…";
+  var sk = buildSkill();
+  var areaLabel = sk.area;
+  var lines = [
+    '<span class="t-dim">dr-skills</span> <span class="t-acc">▸</span> inicializando laboratório…',
+    '<span class="t-dim">dr-skills</span> <span class="t-acc">▸</span> área sorteada: <span class="t-amb">' + areaLabel + '</span> · destino: <span class="t-amb">' + sk.ia + '</span>',
+    '<span class="t-dim">dr-skills</span> <span class="t-acc">▸</span> combinando missão, gatilhos e fluxo…',
+    '<span class="t-dim">dr-skills</span> <span class="t-acc">▸</span> verificando unicidade… <span class="t-amb">sem repetições</span>',
+    '<span class="t-dim">dr-skills</span> <span class="t-acc">▸</span> skill <span class="t-amb">' + sk.id + '</span> sintetizada com sucesso ✔'
+  ];
+  runTerminal(lines, function(){
+    showSkill(sk); addHistory(sk);
+    genTotal++; $("#genCount").textContent = genTotal;
+    generating = false; btn.disabled = false; $("#genBtnTxt").textContent = "GERAR OUTRA SKILL";
+    confettiBurst();
+    toast("Skill " + sk.id + " gerada: " + sk.name);
+    if(window.innerWidth < 900){
+      $("#docOut").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"});
+    }
+  });
+});
+
+/* view toggle */
+$$("#viewToggle button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("#viewToggle button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    var v = b.getAttribute("data-view");
+    $("#docOut").style.display = v === "doc" ? "" : "none";
+    $("#mdOut").classList.toggle("on", v === "md");
+  });
+});
+
+/* copy & download */
+$("#copyBtn").addEventListener("click", function(){
+  if(!current) return;
+  var btn = this;
+  function ok(){
+    btn.classList.add("ok");
+    var old = btn.innerHTML; btn.innerHTML = "Copiado ✔";
+    toast("Skill copiada. Agora é só colar na sua IA.");
+    setTimeout(function(){ btn.classList.remove("ok"); btn.innerHTML = old; }, 2000);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(current.md).then(ok, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = current.md; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch(e){ toast("Não foi possível copiar automaticamente."); }
+    document.body.removeChild(ta);
+  }
+});
+$("#dlBtn").addEventListener("click", function(){
+  if(!current) return;
+  var blob = new Blob([current.md], {type: "text/markdown;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = current.file;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast("Arquivo " + current.file + " baixado.");
+});
+
+/* keyboard shortcut: G */
+document.addEventListener("keydown", function(e){
+  if(e.key.toLowerCase() === "g" && !/input|textarea|select/i.test(document.activeElement.tagName) && !e.metaKey && !e.ctrlKey){
+    $("#genBtn").click();
+  }
+});
+
+/* ============ compat tabs ============ */
+var COMPAT = {
+  claude: {
+    titulo: "No Claude: Projetos e instruções",
+    texto: "O Claude lê a skill como instrução permanente dentro de um Projeto — ela vale para todas as conversas daquele projeto.",
+    passos: [
+      "Abra o Claude e crie um <strong>Projeto</strong> com o nome da skill",
+      "Em <strong>“Definir instruções personalizadas”</strong>, cole o conteúdo completo da skill",
+      "Salve e abra uma conversa dentro do projeto",
+      "Teste com um dos gatilhos da skill — o Claude já responde no modo especialista"
+    ],
+    code: '<span class="c"># onde colar no Claude</span>\nProjetos → Novo projeto\n→ Instruções personalizadas\n→ cole o SKILL.md inteiro\n\n<span class="c"># dica</span>\nUm projeto por skill mantém\ncada especialista separado.'
+  },
+  gemini: {
+    titulo: "No Gemini: Gems e instruções",
+    texto: "No Gemini, a skill vira uma Gem — um assistente personalizado que já abre com o comportamento da skill carregado.",
+    passos: [
+      "Abra o Gemini e entre em <strong>“Explorar Gems” → Nova Gem</strong>",
+      "Dê à Gem o <strong>nome da skill</strong> gerada",
+      "No campo de <strong>instruções</strong>, cole o conteúdo completo da skill",
+      "Salve e converse com a Gem — ela já nasce especialista"
+    ],
+    code: '<span class="c"># onde colar no Gemini</span>\nGems → Nova Gem\n→ Nome: nome da skill\n→ Instruções: cole o SKILL.md\n\n<span class="c"># dica</span>\nFixe a Gem na barra lateral\npara acesso em 1 clique.'
+  },
+  gpt: {
+    titulo: "No GPT: instruções personalizadas e Meus GPTs",
+    texto: "No ChatGPT, a skill pode morar nas instruções personalizadas da conta ou virar um GPT próprio, compartilhável.",
+    passos: [
+      "Rápido: em <strong>Configurações → Personalização</strong>, cole a skill nas instruções",
+      "Completo: em <strong>“Meus GPTs” → Criar</strong>, cole a skill no campo de instruções do GPT",
+      "Dê o nome da skill ao GPT e salve",
+      "Teste com um gatilho — o GPT responde seguindo o fluxo da skill"
+    ],
+    code: '<span class="c"># onde colar no GPT</span>\nMeus GPTs → Criar → Configurar\n→ Instruções: cole o SKILL.md\n\n<span class="c"># dica</span>\nAtive “iniciar conversa” com\num dos gatilhos da skill.'
+  },
+  qualquer: {
+    titulo: "Em qualquer outra IA",
+    texto: "A estrutura da skill é texto puro em Markdown — funciona em qualquer assistente que aceite instruções longas, open source ou local.",
+    passos: [
+      "Copie o conteúdo completo da skill gerada",
+      "Cole no <strong>prompt de sistema</strong> ou no primeiro turno da conversa",
+      "Confirme com a IA: <strong>“entendeu sua função?”</strong> antes de pedir a tarefa",
+      "Use um dos gatilhos da skill para ativar o modo especialista"
+    ],
+    code: '<span class="c"># regra universal</span>\nSystem prompt, instruções\npersonalizadas ou 1ª mensagem:\nqualquer um dos três serve.\n\n<span class="c"># formato</span>\nMarkdown puro, sem dependência\nde plataforma nenhuma.'
+  }
+};
+function renderCompat(key){
+  var c = COMPAT[key];
+  $("#compatBody").innerHTML =
+    "<div><h3>" + c.titulo + "</h3><p>" + c.texto + "</p><ol>" +
+    c.passos.map(function(p){ return "<li>" + p + "</li>"; }).join("") +
+    "</ol></div><div class='compat-code'>" + c.code + "</div>";
+}
+$$(".compat-tabs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$(".compat-tabs button").forEach(function(x){ x.setAttribute("aria-selected","false"); });
+    b.setAttribute("aria-selected","true");
+    renderCompat(b.getAttribute("data-tab"));
+  });
+});
+renderCompat("claude");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b1526" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)" />
+<link rel="icon" href="data:," />
+<title>CAD-Viwer — Visualizador CAD Industrial | Kayke O Anjo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f7; --bg2:#e3eaf2; --panel:#ffffff; --panel2:#f6f9fc;
+  --ink:#0b1526; --muted:#4a5a6e; --line:#c8d4e2;
+  --accent:#0e7cff; --accent2:#ff8a1e; --teal:#0aa67a;
+  --grid:rgba(14,124,255,.10);
+  --chip:#e6eef8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#070d18; --bg2:#0b1526; --panel:#0e1a2e; --panel2:#0a1424;
+    --ink:#eef4fb; --muted:#9db0c6; --line:#223650;
+    --accent:#3d9bff; --accent2:#ff9a2e; --teal:#2ed3a0;
+    --grid:rgba(61,155,255,.09);
+    --chip:#13253f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.02em;font-size:19px;text-decoration:none}
+.brand-mark{width:38px;height:38px;border:2px solid var(--accent);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--accent);background:var(--panel)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;min-height:40px;display:inline-flex;align-items:center;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.badge{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;border:1px solid var(--teal);color:var(--teal);padding:6px 10px;white-space:nowrap}
+/* hero */
+.hero{position:relative;padding:56px 0 28px;background:
+  linear-gradient(var(--grid) 1px, transparent 1px),
+  linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:28px 28px;background-color:var(--bg2);border-bottom:1px solid var(--line)}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(44px,9vw,92px);line-height:.92;margin:14px 0 0;font-weight:900;letter-spacing:-.02em}
+h1 .thin{color:var(--accent)}
+.hero-sub{font-size:clamp(17px,2.6vw,22px);line-height:1.5;color:var(--muted);max-width:640px;margin:20px 0 0}
+.hero-sub strong{color:var(--ink)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font-weight:800;font-size:14px;letter-spacing:.04em;text-decoration:none;border:1px solid var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--panel);margin-top:36px}
+.stat{padding:18px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:26px;font-weight:900}
+.stat span{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+/* viewer */
+.viewer-sec{padding:44px 0 8px}
+.viewer{border:1px solid var(--line);background:var(--panel)}
+.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.viewer-top .file{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);word-break:break-all}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.viewer-body{display:grid;grid-template-columns:230px 1fr}
+.layers{border-right:1px solid var(--line);padding:16px;background:var(--panel2)}
+.layers h3{margin:0 0 12px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.layer-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
+.layer-btn .sw{width:12px;height:12px;flex:none}
+.layer-btn[aria-pressed="false"]{opacity:.45}
+.canvas{background:
+  linear-gradient(var(--grid) 1px, transparent 1px),
+  linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:22px 22px;padding:10px;min-height:320px;display:flex;align-items:center}
+.canvas svg{width:100%;height:auto;display:block}
+.views{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.view-btn{min-height:40px;padding:8px 16px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:12px;letter-spacing:.06em;cursor:pointer;color:var(--ink)}
+.view-btn.active{background:var(--ink);color:var(--bg)}
+.viewer-note{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);padding:0 16px 14px}
+/* sections */
+section.block{padding:52px 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(28px,5vw,42px);margin:0;font-weight:900;letter-spacing:-.01em}
+.sec-head .no{font-family:"JetBrains Mono",monospace;color:var(--accent2);font-weight:700}
+.lead{color:var(--muted);font-size:17px;line-height:1.55;max-width:680px;margin:6px 0 28px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--panel)}
+.feat{padding:24px;border-bottom:1px solid var(--line)}
+.feat:nth-child(odd){border-right:1px solid var(--line)}
+.feat:nth-last-child(-n+2){border-bottom:0}
+.feat .tag{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.feat h3{margin:8px 0 6px;font-size:20px}
+.feat p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{border:1px solid var(--line);background:var(--panel);padding:20px}
+.step b{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:13px}
+.step h3{margin:8px 0 6px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.spec-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+.spec-table th,.spec-table td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+.spec-table th{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;width:42%}
+.spec-table tr:last-child th,.spec-table tr:last-child td{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;padding:9px 13px;background:var(--chip);border:1px solid var(--line);min-height:36px;display:inline-flex;align-items:center}
+.status-box{border:1px solid var(--teal);background:var(--panel);padding:26px}
+.status-box h3{margin:0 0 8px;font-size:22px}
+.status-box p{margin:0;color:var(--muted);line-height:1.6}
+.eco{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.eco-card{border:1px solid var(--line);background:var(--panel);padding:22px}
+.eco-card h3{margin:0 0 6px;font-size:18px}
+.eco-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.eco-card .here{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.1em}
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44px;margin-top:20px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.foot p{margin:4px 0;color:var(--muted);font-size:13px;line-height:1.6}
+@media (max-width:760px){
+  nav{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
+  .viewer-body{grid-template-columns:1fr}
+  .layers{border-right:0;border-bottom:1px solid var(--line)}
+  .feats{grid-template-columns:1fr}
+  .feat{border-right:0!important;border-bottom:1px solid var(--line)!important}
+  .feat:last-child{border-bottom:0!important}
+  .flow{grid-template-columns:1fr 1fr}
+  .spec{grid-template-columns:1fr}
+  .eco{grid-template-columns:1fr}
+  .cta-row .btn{flex:1 1 100%}
+  .canvas{min-height:0}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="brand" href="#top"><span class="brand-mark">CAD</span> CAD-Viwer</a>
+    <nav aria-label="Seções">
+      <a href="#viewer">Viewer</a><a href="#recursos">Recursos</a><a href="#fluxo">Fluxo</a><a href="#stack">Stack</a><a href="#ecossistema">Ecossistema</a>
+    </nav>
+    <span class="badge">FASE 1 · CONCLUÍDA</span>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <p class="kicker">Visualizador CAD · Desktop · Engenharia Industrial</p>
+      <h1>CAD-<span class="thin">Viwer</span></h1>
+      <p class="hero-sub">O desenho técnico da planta, aberto em segundos. <strong>DWG e DXF em 3D real</strong> — tubulação, isométricos, juntas de solda e topografia em um visualizador desktop leve, feito para quem trabalha em obra.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#viewer">Ver a demonstração</a>
+        <a class="btn ghost" href="#recursos">Conhecer os recursos</a>
+      </div>
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><b>DWG + DXF</b><span>Formatos nativos</span></div>
+        <div class="stat" role="listitem"><b>3D</b><span>Render em tempo real</span></div>
+        <div class="stat" role="listitem"><b>100%</b><span>Desktop · Tauri</span></div>
+        <div class="stat" role="listitem"><b>Fase 1</b><span>Concluída</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEWER DEMO -->
+  <div class="wrap viewer-sec" id="viewer">
+    <div class="viewer">
+      <div class="viewer-top">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="file">SPOOL-042 · ISO-PIPING.dwg — vista isométrica</span>
+        <span class="mono" style="font-size:11px;color:var(--teal);font-weight:700">● RENDER ATIVO</span>
+      </div>
+      <div class="viewer-body">
+        <div class="layers">
+          <h3>Camadas do desenho</h3>
+          <button class="layer-btn" data-layer="piping" aria-pressed="true"><span><span class="sw" style="display:inline-block;background:#0e7cff;margin-right:8px"></span>Tubulação</span><span>ON</span></button>
+          <button class="layer-btn" data-layer="welds" aria-pressed="true"><span><span class="sw" style="display:inline-block;background:#ff8a1e;margin-right:8px"></span>Juntas de solda</span><span>ON</span></button>
+          <button class="layer-btn" data-layer="dims" aria-pressed="true"><span><span class="sw" style="display:inline-block;background:#0aa67a;margin-right:8px"></span>Cotas e medidas</span><span>ON</span></button>
+          <button class="layer-btn" data-layer="topo" aria-pressed="true"><span><span class="sw" style="display:inline-block;background:#8a97a8;margin-right:8px"></span>Topografia</span><span>ON</span></button>
+          <p class="mono" style="font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0 0">Toque em uma camada para ligar e desligar — é assim que o CAD-Viwer organiza um desenho complexo.</p>
+        </div>
+        <div class="canvas">
+          <svg viewBox="0 0 640 360" role="img" aria-label="Desenho isométrico de um spool de tubulação com juntas de solda, cotas e curvas de nível topográficas">
+            <!-- topography -->
+            <g id="layer-topo" stroke="#8a97a8" fill="none" stroke-width="1" opacity=".55">
+              <path d="M20 300 C140 260, 220 320, 340 285 S560 250, 625 285"/>
+              <path d="M15 325 C140 288, 230 345, 350 312 S560 278, 628 310"/>
+              <path d="M30 272 C150 235, 215 292, 330 258 S545 222, 618 258"/>
+              <text x="24" y="262" font-family="JetBrains Mono" font-size="10" fill="#8a97a8" stroke="none">CURVA 102,5 m</text>
+            </g>
+            <!-- piping isometric spool -->
+            <g id="layer-piping" fill="none" stroke="#0e7cff" stroke-width="7" stroke-linecap="square">
+              <path d="M70 250 L250 250 L250 150 L430 150"/>
+              <path d="M430 150 L520 205"/>
+              <path d="M250 250 L250 300"/>
+            </g>
+            <g fill="none" stroke="#0e7cff" stroke-width="2">
+              <circle cx="250" cy="200" r="17"/><circle cx="430" cy="150" r="15"/>
+              <path d="M52 232 v36 M88 232 v36 M412 132 v36 M448 132 v36"/>
+            </g>
+            <!-- welds -->
+            <g id="layer-welds">
+              <g font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#ff8a1e">
+                <text x="262" y="140">J-01</text><text x="440" y="140">J-02</text><text x="262" y="262">J-03</text><text x="478" y="196">J-04</text>
+              </g>
+              <g fill="#ff8a1e" stroke="#fff" stroke-width="1.5">
+                <circle cx="250" cy="150" r="6"/><circle cx="430" cy="150" r="6"/><circle cx="250" cy="250" r="6"/><circle cx="486" cy="182" r="6"/>
+              </g>
+            </g>
+            <!-- dimensions -->
+            <g id="layer-dims" stroke="#0aa67a" stroke-width="1.2" font-family="JetBrains Mono" font-size="11" fill="#0aa67a">
+              <path d="M70 282 H250"/><path d="M70 274 v16 M250 274 v16"/>
+              <text x="128" y="272" stroke="none">1.800 mm</text>
+              <path d="M282 150 V250"/><path d="M274 150 h16 M274 250 h16"/>
+              <text x="292" y="205" stroke="none">1.000</text>
+              <path d="M250 118 H430"/><path d="M250 110 v16 M430 110 v16"/>
+              <text x="308" y="106" stroke="none">1.800 mm</text>
+              <text x="70" y="70" stroke="none" font-size="12" font-weight="700">SPOOL 042 · LINHA 6&quot;-P-1042 · AÇO CARBONO</text>
+              <text x="70" y="90" stroke="none">ISOMÉTRICO · ESC 1:50 · REV. C</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="views" role="group" aria-label="Vistas do desenho">
+        <button class="view-btn active" data-view="Isométrica">ISOMÉTRICA</button>
+        <button class="view-btn" data-view="Planta">PLANTA</button>
+        <button class="view-btn" data-view="Elevação">ELEVAÇÃO</button>
+        <span class="mono" id="viewLabel" style="align-self:center;font-size:12px;color:var(--muted)">Vista atual: Isométrica · 4 juntas mapeadas · 3 cotas</span>
+      </div>
+      <p class="viewer-note">Demonstração ilustrativa do spool 042. No aplicativo, o mesmo desenho abre do arquivo DWG/DXF original, com zoom, órbita 3D e seleção por junta.</p>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="block" id="recursos">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">01</span><h2>Feito para a planta industrial</h2></div>
+      <p class="lead">Nada de conversor improvisado ou viewer genérico. O CAD-Viwer lê o desenho como o engenheiro desenhou — e organiza o que a obra realmente precisa conferir.</p>
+      <div class="feats">
+        <article class="feat"><span class="tag">DWG · DXF</span><h3>Leitura nativa de CAD</h3><p>Abre arquivos DWG e DXF direto do projeto, preservando camadas, blocos e a estrutura original do desenho.</p></article>
+        <article class="feat"><span class="tag">PIPING</span><h3>Tubulação e isométricos</h3><p>Spools, linhas e isométricos de tubulação em 3D navegável — a vista que a montagem usa no campo.</p></article>
+        <article class="feat"><span class="tag">SOLDA</span><h3>Juntas de solda mapeadas</h3><p>Cada junta identificada no desenho, pronta para inspeção, rastreabilidade e controle de qualidade da soldagem.</p></article>
+        <article class="feat"><span class="tag">TOPO</span><h3>Topografia integrada</h3><p>Curvas de nível e relevo junto do desenho: o projeto lido no contexto real do terreno onde será executado.</p></article>
+        <article class="feat"><span class="tag">3D</span><h3>Render em tempo real</h3><p>Órbita, zoom e corte com fluidez via three.js — do detalhe da junta à linha completa, sem travar.</p></article>
+        <article class="feat"><span class="tag">DESKTOP</span><h3>Leve, rápido, local</h3><p>Aplicativo desktop com núcleo em Rust via Tauri: abre rápido, ocupa pouco e trabalha com os arquivos da sua máquina.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOW -->
+  <section class="block" id="fluxo" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">02</span><h2>Do arquivo à conferência</h2></div>
+      <p class="lead">Quatro passos entre receber o desenho e conferir a junta no campo.</p>
+      <div class="flow">
+        <div class="step"><b>01</b><h3>Abrir</h3><p>Selecione o DWG ou DXF. O desenho carrega com camadas e estrutura intactas.</p></div>
+        <div class="step"><b>02</b><h3>Navegar</h3><p>Orbite em 3D, isole camadas e vá direto à linha, ao spool ou ao trecho que importa.</p></div>
+        <div class="step"><b>03</b><h3>Conferir</h3><p>Cotas, medidas e juntas de solda identificadas sobre o próprio desenho.</p></div>
+        <div class="step"><b>04</b><h3>Executar</h3><p>A leitura que sai da tela é a mesma que orienta montagem e inspeção na obra.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK / SPECS -->
+  <section class="block" id="stack" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">03</span><h2>Engenharia do produto</h2></div>
+      <p class="lead">Performance de aplicativo nativo com a flexibilidade da web — a combinação certa para um viewer que precisa ser rápido e evoluir rápido.</p>
+      <div class="spec">
+        <table class="spec-table">
+          <tr><th>Formatos</th><td>DWG · DXF</td></tr>
+          <tr><th>Domínios</th><td>Tubulação · Isométricos · Juntas de solda · Topografia</td></tr>
+          <tr><th>Plataforma</th><td>Desktop (Tauri)</td></tr>
+          <tr><th>Status</th><td>Fase 1 concluída</td></tr>
+          <tr><th>Ecossistema</th><td>Viewer · Viewer Tube</td></tr>
+          <tr><th>Desenvolvimento</th><td>Kayke O Anjo</td></tr>
+        </table>
+        <div>
+          <div class="chips" style="margin-bottom:20px">
+            <span class="chip">TypeScript</span><span class="chip">Rust</span><span class="chip">Tauri</span><span class="chip">three.js</span><span class="chip">WebGL</span><span class="chip">DWG / DXF</span>
+          </div>
+          <div class="status-box">
+            <h3>Fase 1 concluída</h3>
+            <p>A base está pronta: leitura de DWG/DXF, renderização 3D e os domínios de tubulação, solda e topografia funcionando. É sobre essa fundação que o ecossistema Viewer cresce.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM -->
+  <section class="block" id="ecossistema" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">04</span><h2>Parte do ecossistema Viewer</h2></div>
+      <p class="lead">O CAD-Viwer é a porta de entrada: quem lê o desenho aqui encontra, no mesmo ecossistema, as ferramentas de obra e de solda.</p>
+      <div class="eco">
+        <article class="eco-card"><span class="here">VOCÊ ESTÁ AQUI</span><h3 style="margin-top:8px">CAD-Viwer</h3><p>Visualização CAD industrial: DWG/DXF, piping, isométricos, juntas e topografia em 3D.</p></article>
+        <article class="eco-card"><h3>Viewer</h3><p>A plataforma que conecta os visualizadores e módulos de engenharia em uma experiência só.</p></article>
+        <article class="eco-card"><h3>Viewer Tube</h3><p>O braço de obras do ecossistema, voltado a juntas e soldagem em campo.</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p style="color:var(--ink);font-weight:900;font-size:16px">CAD-Viwer</p>
+      <p>Visualizador CAD industrial · DWG/DXF · Piping · Solda · Topografia</p>
+    </div>
+    <div>
+      <p>Desenvolvido por <strong style="color:var(--ink)">Kayke O Anjo</strong></p>
+      <p class="mono" style="font-size:11px;letter-spacing:.1em">TYPE · RUST · TAURI · THREE.JS — FASE 1 CONCLUÍDA</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Device recognition (no visual change): classifies phone / tablet / desktop
+  function classify(){
+    var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    var coarse = window.matchMedia('(pointer: coarse)').matches;
+    var w = window.innerWidth;
+    var type = 'desktop';
+    if (coarse && w < 820) type = 'phone';
+    else if ((coarse || touch) && w < 1200) type = 'tablet';
+    document.documentElement.setAttribute('data-device', type);
+  }
+  classify();
+  window.addEventListener('resize', classify);
+  window.addEventListener('orientationchange', classify);
+
+  // Layer toggles
+  var map = { piping:'layer-piping', welds:'layer-welds', dims:'layer-dims', topo:'layer-topo' };
+  document.querySelectorAll('.layer-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!on));
+      btn.querySelector('span:last-child').textContent = !on ? 'ON' : 'OFF';
+      var el = document.getElementById(map[btn.getAttribute('data-layer')]);
+      if (el) el.style.display = !on ? '' : 'none';
+    });
+  });
+
+  // View switcher
+  var info = {
+    'Isométrica': 'Vista atual: Isométrica · 4 juntas mapeadas · 3 cotas',
+    'Planta': 'Vista atual: Planta · projeção superior do spool e das curvas de nível',
+    'Elevação': 'Vista atual: Elevação · perfil lateral da linha 6"-P-1042'
+  };
+  document.querySelectorAll('.view-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.view-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('viewLabel').textContent = info[btn.getAttribute('data-view')];
+    });
+  });
+})();
+</script>
+</body>
+</html>
