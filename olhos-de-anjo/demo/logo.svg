@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 120 775 520" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Angel Eyes Brasil</title>
+  <defs>
+    <radialGradient id="ocean" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#155a55" />
+      <stop offset="1" stop-color="#07191d" />
+    </radialGradient>
+    <linearGradient id="eye-line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#62e8b5" />
+      <stop offset="0.55" stop-color="#61bfe5" />
+      <stop offset="1" stop-color="#f5d46a" />
+    </linearGradient>
+    <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <path id="outer_eye" d="M205 380 C300 248 421 178 567 178 C713 178 834 248 929 380 C834 512 713 582 567 582 C421 582 300 512 205 380Z" fill="#07120f" fill-opacity=".86" stroke="url(#eye-line)" stroke-width="16" stroke-linejoin="round" />
+  <path d="M268 380 C350 282 448 231 567 231 C686 231 784 282 866 380 C784 478 686 529 567 529 C448 529 350 478 268 380Z" fill="none" stroke="#43d6aa" stroke-opacity=".42" stroke-width="3" />
+  <g id="globe">
+    <circle cx="567" cy="380" r="122" fill="url(#ocean)" stroke="#69b9ee" stroke-width="7" />
+    <path d="M445 380 H689 M567 258 V502 M480 290 C530 340 530 420 480 470 M654 290 C604 340 604 420 654 470" fill="none" stroke="#8be9d2" stroke-opacity=".7" stroke-width="4" />
+    <path d="M465 326 C515 352 619 352 669 326 M465 434 C515 408 619 408 669 434" fill="none" stroke="#8be9d2" stroke-opacity=".55" stroke-width="3" />
+  </g>
+  <g id="globe_cage" fill="none" stroke-linecap="round">
+    <ellipse cx="567" cy="380" rx="122" ry="51" stroke="#f5d46a" stroke-opacity=".82" stroke-width="3" />
+    <path d="M567 258 C629 302 629 458 567 502 C505 458 505 302 567 258Z" stroke="#69b9ee" stroke-opacity=".62" stroke-width="3" />
+  </g>
+  <defs><clipPath id="brazil-iris-clip"><circle cx="567" cy="380" r="24" /></clipPath></defs>
+  <g id="brazil-iris" clip-path="url(#brazil-iris-clip)" filter="url(#soft-glow)">
+    <circle cx="567" cy="380" r="24" fill="#009739" />
+    <path d="M567 359 L588 380 L567 401 L546 380 Z" fill="#FFDF00" />
+    <circle cx="567" cy="380" r="10" fill="#002776" />
+    <path d="M557 377 C563 374 571 375 577 378" fill="none" stroke="#fff" stroke-width="2" />
+    <circle cx="570" cy="378" r="1.2" fill="#fff" />
+  </g>
+  <path d="M567 195 V221 M567 539 V565 M225 380 H251 M883 380 H909" stroke="#f5d46a" stroke-width="5" stroke-linecap="round" />
+</svg>

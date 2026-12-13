@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "datasets": [
+    {
+      "id": "ibge-populacao-2022",
+      "name": "IBGE · População residente · Censo 2022",
+      "kind": "socioeconomic",
+      "file": "ibge-populacao-2022-1792816958446-3c2f72.json",
+      "counts": {
+        "input": 5570,
+        "accepted": 5570,
+        "rejected": 0,
+        "duplicates": 0,
+        "geolocated": 0
+      },
+      "importedAt": "2026-10-24T04:42:38.416Z",
+      "source": {
+        "id": "ibge-populacao-2022",
+        "name": "IBGE · População residente · Censo 2022",
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/4709/periodos/2022/variaveis/93?localidades=N6[all]"
+      },
+      "audit": {
+        "sha256": "a655584dff46e1c72651a6f752d4315a93817c2a611d12e4f9dd72c8a6e7dcde",
+        "adapter": "sidra"
+      }
+    },
+    {
+      "id": "ibge-pib-municipal",
+      "name": "IBGE · PIB municipal a preços correntes",
+      "kind": "socioeconomic",
+      "file": "ibge-pib-municipal-1792816958948-ad7744.json",
+      "counts": {
+        "input": 5570,
+        "accepted": 5570,
+        "rejected": 0,
+        "duplicates": 0,
+        "geolocated": 0
+      },
+      "importedAt": "2026-10-24T04:42:38.915Z",
+      "source": {
+        "id": "ibge-pib-municipal",
+        "name": "IBGE · PIB municipal a preços correntes",
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/-1/variaveis/37?localidades=N6[all]"
+      },
+      "audit": {
+        "sha256": "d982c8f2bab2802b5c1e0d223e7c5e577288482cc4739a5e6c465ecadd72af51",
+        "adapter": "sidra"
+      }
+    },
+    {
+      "id": "cnes-estabelecimentos",
+      "name": "Ministério da Saúde · CNES estabelecimentos",
+      "kind": "cnes",
+      "file": "cnes-estabelecimentos-1792817115069-106d88.json",
+      "partitioned": true,
+      "counts": {
+        "input": 640653,
+        "accepted": 640313,
+        "rejected": 340,
+        "duplicates": 0,
+        "geolocated": 581491
+      },
+      "importedAt": "2026-10-24T04:44:27.071Z",
+      "source": {
+        "id": "cnes-estabelecimentos",
+        "name": "Ministério da Saúde · CNES estabelecimentos",
+        "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/CNES/cnes_estabelecimentos_json.zip"
+      },
+      "audit": {
+        "sha256": "c619ad22875107af1a46b7540e26b1f09de92985fe4a7c493534ea428db4426a",
+        "encoding": "utf-8",
+        "bytes": 648735766,
+        "adapter": "campos normalizados",
+        "fieldMap": {}
+      }
+    },
+    {
+      "id": "antt-radares-2026-04",
+      "name": "ANTT · cadastro de radares · abril de 2026",
+      "kind": "transport",
+      "file": "antt-radares-2026-04-1792817155305-72fa21.json",
+      "partitioned": false,
+      "counts": {
+        "input": 1179,
+        "accepted": 1168,
+        "rejected": 0,
+        "duplicates": 11,
+        "geolocated": 1168
+      },
+      "importedAt": "2026-10-24T04:45:55.242Z",
+      "source": {
+        "id": "antt-radares-2026-04",
+        "name": "ANTT · cadastro de radares · abril de 2026",
+        "url": "https://dados.antt.gov.br/dataset/79d287f4-f5ca-4385-a17c-f61f53831f17/resource/93e087a6-ad74-4e58-9300-e9e39f689fe4/download/dados-dos-radares4_2026.json"
+      },
+      "audit": {
+        "sha256": "29177b9e73f6262d3cb76c2255977eefab765d8222f99e27cb285f6ac2bdc4ac",
+        "identifier": "SHA256 de concessionária, rodovia, km, sentido, tipo e coordenadas"
+      }
+    },
+    {
+      "id": "antt-routes",
+      "name": "ANTT · linhas interestaduais · outubro/2026",
+      "kind": "tourism",
+      "file": "antt-routes.json",
+      "counts": {
+        "input": 90265,
+        "accepted": 89927,
+        "rejected": 338,
+        "duplicates": 0,
+        "geolocated": 0
+      },
+      "source": {
+        "id": "antt-routes",
+        "name": "ANTT / SIGMA · empresas, linhas e seções",
+        "url": "https://dados.antt.gov.br/dataset/a8729428-f382-430c-abe5-6e5f85aa9a03/resource/d58be40a-4756-4302-b9ee-109361c4997d/download/10-2026_empresas_linhas_secoes_sigma.json",
+        "sha256": "a48e70adcd6258e7da415f4be7cd1be567b66f87aabf8516a94e1fbfa68e05d5"
+      },
+      "importedAt": "2026-10-24T19:19:26.402Z",
+      "limitations": [
+        "338 registros sem município resolvido foram excluídos. Duplicatas de operador/linha/origem/destino/serviço consolidadas.",
+        "Linhas e seções cadastradas; não comprova partida atual. Não inclui todas as rotas urbanas, intermunicipais ou transportadoras de carga. Sem traçado viário inferido."
+      ],
+      "municipalityPartitionsFile": "antt-routes-municipal.json"
+    },
+    {
+      "id": "cadastur-agencies",
+      "name": "Cadastur · agências de turismo · 2026-T2",
+      "kind": "tourism",
+      "file": "cadastur-agencies.json",
+      "counts": {
+        "input": 57723,
+        "accepted": 57523,
+        "rejected": 200,
+        "duplicates": 0,
+        "geolocated": 0
+      },
+      "source": {
+        "id": "cadastur-agencies",
+        "name": "Ministério do Turismo / Cadastur",
+        "url": "https://dados.turismo.gov.br/dataset/5a324238-184a-4103-bfaa-bb998aa10328/resource/b4a036ed-8caa-46b5-86af-edbce86392d1/download/agencias-de-turismo-2-trimestre-2026.xlsx",
+        "sha256": "2d63a16058377fe25e9512c45920c375ec6d7f59d1e0cb28eccdbf6cb17d163c"
+      },
+      "importedAt": "2026-10-24T19:20:37.107Z",
+      "limitations": [
+        "200 registros sem vínculo municipal/CNPJ válido não integrados.",
+        "Cadastro de agências do trimestre publicado; não constitui todas as categorias do turismo nem comprova operação atual. Coordenadas e rotas não foram inferidas."
+      ],
+      "municipalityPartitionsFile": "cadastur-agencies-municipal.json"
+    },
+    {
+      "id": "snv-federal",
+      "name": "SNV · malha federal publicada pela Infra S.A.",
+      "kind": "transport",
+      "file": "snv-federal.json",
+      "counts": {
+        "input": 7655,
+        "accepted": 7653,
+        "rejected": 2,
+        "duplicates": 0,
+        "geolocated": 7653
+      },
+      "source": {
+        "id": "snv-federal",
+        "name": "Infra S.A. / DNIT · SNV",
+        "url": "https://geo.infrasa.gov.br/server/rest/services/Hosted/Rodovias_Federais_SNV/FeatureServer/0/query",
+        "publication": "202601A"
+      },
+      "importedAt": "2026-10-24T19:22:52.992Z",
+      "limitations": [
+        "7655 feições na fonte; 2 sem relação municipal amostrada.",
+        "Geometria WGS84 simplificada em até 0,00005 grau. H3 e relação municipal amostrados, não cobertura exata. Não inclui malha estadual completa. Malha municipal IBGE contém 5.570 geometrias, distinta do cadastro mestre atual."
+      ],
+      "municipalityPartitionsFile": "snv-federal-municipal.json"
+    },
+    {
+      "id": "antt-terminal-points",
+      "name": "ANTT · terminais e pontos operacionais · outubro/2026",
+      "kind": "tourism",
+      "file": "antt-terminal-points.json",
+      "counts": {
+        "input": 24431,
+        "accepted": 2880,
+        "rejected": 63,
+        "duplicates": 21488,
+        "geolocated": 0
+      },
+      "source": {
+        "id": "antt-terminal-points",
+        "name": "ANTT / SIGMA · pontos do esquema operacional",
+        "url": "https://dados.antt.gov.br/dataset/a8729428-f382-430c-abe5-6e5f85aa9a03/resource/07b7ad49-bf0c-42da-b28e-8079b1dc0c09/download/10-2026_pontos_do_esquema_operacional_sigma.csv",
+        "sha256": "318d2ba671b98ac827ca192db743d6912ac742505ce5d9edac7324dd12b9d8f2"
+      },
+      "importedAt": "2026-10-24T19:29:40.379Z",
+      "limitations": [
+        "24431 relações originais; 63 sem município/ponto válido excluídas. Pontos deduplicados por município/nome, com operadores e prefixos publicados.",
+        "A fonte não publicou latitude/longitude neste recurso. Pontos não recebem coordenadas municipais como se fossem sua localização física. Não representa todos os terminais urbanos ou turísticos."
+      ],
+      "municipalityPartitionsFile": "antt-terminal-points-municipal.json"
+    }
+  ],
+  "updatedAt": "2026-10-24T04:45:55.242Z"
+}

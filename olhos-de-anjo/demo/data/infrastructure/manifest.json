@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-25T08:14:04.643Z",
+  "description": "Inventários publicados de infraestrutura; não representam posições de frotas ou medições de sinal em tempo real.",
+  "sources": [
+    {
+      "schema_version": 1,
+      "source": {
+        "id": "dnit-pncv",
+        "name": "DNIT — Controle de Velocidade (PNCV)",
+        "category": "transport",
+        "catalog_url": "https://servicos.dnit.gov.br/dadosabertos/dataset/afb1da02-221b-462b-a3e1-1b11dffb495b",
+        "metadata_url": "https://servicos.dnit.gov.br/dadosabertos/api/3/action/package_show?id=afb1da02-221b-462b-a3e1-1b11dffb495b",
+        "resource_url": "https://servicos.dnit.gov.br/dadosabertos/dataset/afb1da02-221b-462b-a3e1-1b11dffb495b/resource/32ece134-15bf-40be-9582-d8889e71062e/download/cgpert___pncv___07_2026.xlsx",
+        "format": "XLSX",
+        "publication_period": "2026-07",
+        "license": "other-open",
+        "license_status": "catalog_declared",
+        "attribution": "Departamento Nacional de Infraestrutura de Transportes (DNIT)",
+        "data_kind": "published_inventory",
+        "source_crs": "not_declared",
+        "display_crs": "EPSG:4326",
+        "crs_status": "assumed_for_display",
+        "verified_at": "2026-10-25T00:00:00.000Z",
+        "published": false
+      },
+      "observed_at": "2026-10-25T08:08:38.670Z",
+      "counts": {
+        "input": 1774,
+        "accepted": 1735,
+        "duplicates": 0,
+        "rejected": 39
+      },
+      "by_uf": {
+        "AC": 5,
+        "AL": 67,
+        "AM": 6,
+        "BA": 199,
+        "CE": 23,
+        "DF": 34,
+        "ES": 97,
+        "GO": 71,
+        "MA": 36,
+        "MG": 121,
+        "MS": 54,
+        "MT": 54,
+        "PA": 48,
+        "PB": 113,
+        "PE": 57,
+        "PI": 26,
+        "PR": 143,
+        "RJ": 9,
+        "RN": 98,
+        "RO": 10,
+        "RR": 4,
+        "RS": 250,
+        "SC": 123,
+        "SE": 36,
+        "SP": 21,
+        "TO": 30
+      },
+      "category": "transport",
+      "rejection_reasons": {
+        "Coordenadas DNIT ausentes ou inválidas.": 5,
+        "Município DNIT não resolvido no cadastro mestre.": 33,
+        "Número decimal ausente ou inválido.": 1
+      },
+      "publication_ready": false,
+      "publication_pending": [
+        "Revisar datum horizontal de origem."
+      ],
+      "content_sha256": "1ac08e9ffe58a544aa2defae059c897dc63e04dc22c5bbfd8701ca469ef30d0d",
+      "status": "imported_for_review"
+    },
+    {
+      "schema_version": 1,
+      "source": {
+        "id": "anatel-smp",
+        "name": "Anatel — Estações do Serviço Móvel Pessoal",
+        "category": "telecom",
+        "catalog_url": "https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-do-smp",
+        "metadata_url": "https://www.gov.br/anatel/pt-br/dados/dados-abertos",
+        "resource_url": "https://www.anatel.gov.br/dadosabertos/paineis_de_dados/outorga_e_licenciamento/estacoes_smp.zip",
+        "format": "ZIP(CSV)",
+        "csv_entry": "Estacoes_SMP.csv",
+        "license": null,
+        "license_status": "review_required",
+        "attribution": "Agência Nacional de Telecomunicações (Anatel); coordenadas declaradas pelas prestadoras",
+        "data_kind": "published_inventory",
+        "source_crs": "not_declared",
+        "display_crs": "EPSG:4326",
+        "crs_status": "assumed_for_display",
+        "verified_at": "2026-10-25T00:00:00.000Z",
+        "publication_period": "2026-10-24",
+        "published": false
+      },
+      "observed_at": "2026-10-25T08:05:18.272Z",
+      "counts": {
+        "input": 3331248,
+        "accepted": 114315,
+        "duplicates": 987986,
+        "rejected": 2228947
+      },
+      "by_uf": {
+        "AC": 327,
+        "AL": 1414,
+        "AM": 1755,
+        "AP": 391,
+        "BA": 6051,
+        "CE": 5308,
+        "DF": 2210,
+        "ES": 3013,
+        "GO": 3837,
+        "MA": 2518,
+        "MG": 12999,
+        "MS": 1552,
+        "MT": 2150,
+        "PA": 3340,
+        "PB": 2098,
+        "PE": 4298,
+        "PI": 1683,
+        "PR": 6743,
+        "RJ": 10436,
+        "RN": 2115,
+        "RO": 780,
+        "RR": 268,
+        "RS": 6823,
+        "SC": 5038,
+        "SE": 1028,
+        "SP": 25252,
+        "TO": 888
+      },
+      "category": "telecom",
+      "rejection_reasons": {
+        "Código IBGE/UF Anatel divergente do cadastro mestre.": 2220832,
+        "Coordenadas inválidas para o envelope brasileiro.": 1,
+        "Identificador duplicado com localização ou metadados conflitantes.": 8114
+      },
+      "publication_ready": false,
+      "publication_pending": [
+        "Revisar datum horizontal de origem.",
+        "Confirmar licença específica do conjunto."
+      ],
+      "content_sha256": "eebfac0e295dcebd22b6bb89c688a615ecd89a3fc1a1fafb7c2eb4f869f58716",
+      "download": {
+        "source_id": "anatel-smp",
+        "source_url": "https://www.anatel.gov.br/dadosabertos/paineis_de_dados/outorga_e_licenciamento/estacoes_smp.zip",
+        "sha256": "eebfac0e295dcebd22b6bb89c688a615ecd89a3fc1a1fafb7c2eb4f869f58716",
+        "bytes": 94030311,
+        "retrieved_at": "2026-10-25T08:05:18.272Z",
+        "last_modified": "Sat, 24 Oct 2026 10:54:58 GMT",
+        "etag": "\"176eb21ca663dd1:1a98\""
+      },
+      "status": "imported_for_review"
+    }
+  ]
+}
